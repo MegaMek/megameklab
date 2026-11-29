@@ -61,6 +61,7 @@ import megamek.common.loaders.MekSummaryCache;
 import megamek.common.units.Entity;
 import megamek.common.units.ForceGeneratorAvailability;
 import megamek.common.units.UnitType;
+import megamek.logging.MMLogger;
 import megameklab.ui.EntitySource;
 import megameklab.ui.dialog.AddFactionsDialog;
 import megameklab.ui.dialog.MegaMekLabUnitSelectorDialog;
@@ -87,6 +88,7 @@ public class AvailabilityTab extends ITab {
     private static final long serialVersionUID = 1L;
 
     private static final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
+    private static final MMLogger LOGGER = MMLogger.create(AvailabilityTab.class);
 
     /** What a new faction starts at. 6 is what the canon data uses when the source books give no hint either way. */
     private static final int DEFAULT_AVAILABILITY = 6;
@@ -299,10 +301,16 @@ public class AvailabilityTab extends ITab {
     }
 
     /**
-     * Fills the table from a canon design's own numbers.
+     * Fills the table from another design's numbers.
      * <p>
      * Nobody has intuition for a base-2 log scale, so the surest way to a sane table is to start from a design whose
      * commonness the player already understands and adjust from there.
+     * </p>
+     * <p>
+     * A design that declares availability in its own file is copied from that file, which the selector has just read
+     * from disk. Only a design with no such lines falls back to the Force Generator. The Force Generator is read once
+     * at startup and keys by chassis, so for a custom unit it would miss one saved this session and would mix in every
+     * other variant of the same chassis.
      * </p>
      */
     private void copyNumbersFromUnit() {
@@ -322,6 +330,21 @@ public class AvailabilityTab extends ITab {
             return;
         }
 
+        List<ForceGeneratorAvailability> declaredAvailability = chosenEntity.getForceGeneratorAvailability();
+        if (!declaredAvailability.isEmpty()) {
+            int added = tableModel.addFrom(declaredAvailability, this::factionNameOf);
+            LOGGER.debug("[AvailabilityCopy] Copied {} row(s) from the unit file of {}",
+                  added,
+                  chosenEntity.getShortNameRaw());
+            tableModel.markStaleRows(this::isRowStale);
+            writeBack();
+            return;
+        }
+
+        LOGGER.debug("[AvailabilityCopy] {} declares no availability of its own; reading chassis {} from the Force "
+                    + "Generator",
+              chosenEntity.getShortNameRaw(),
+              chassisKeyOf(chosenEntity));
         List<AvailabilityRating> ratings = AvailabilityCalibration.ratingsOf(chassisKeyOf(chosenEntity),
               getEntity().getYear());
 
