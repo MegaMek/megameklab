@@ -378,7 +378,9 @@ public class MegaMekLabTabbedUI extends JFrame implements MenuBarOwner, ChangeLi
         // Try to find the entity in the open editors
         for (MegaMekLabMainUI editor : editors) {
             if (editor.getEntity() == entityToFind) {
-                SwingUtilities.invokeLater(editor::refreshAll);
+                if (editor.hasInitializedTabs()) {
+                    SwingUtilities.invokeLater(editor::refreshAll);
+                }
                 return; // Found and refreshed
             }
         }
@@ -658,7 +660,10 @@ public class MegaMekLabTabbedUI extends JFrame implements MenuBarOwner, ChangeLi
     @Override
     public void refreshAll() {
         for (MegaMekLabMainUI editor : editors) {
-            editor.refreshAll();
+            // Editors not yet shown have no tabs built; they refresh themselves when first activated
+            if (editor.hasInitializedTabs()) {
+                editor.refreshAll();
+            }
         }
     }
 

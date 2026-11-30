@@ -101,6 +101,17 @@ class MegaMekLabMainUITest {
         }
     }
 
+    /**
+     * Editors build their tabs lazily on first activation. A restored or background tab that was never shown has no
+     * tabs yet, and bulk refreshes must be able to detect that (issue #2451: opening a file with unvisited restored tabs
+     * threw a NullPointerException from the unbuilt editor's status bar).
+     */
+    @Test
+    void editorReportsTabsNotInitializedUntilActivated() throws Exception {
+        MegaMekLabMainUI editor = UiLoader.getUIWithoutLinkedAsset(loadTestTank(), "Puma.blk");
+        assertFalse(editor.hasInitializedTabs());
+    }
+
     private static Entity loadTestTank() throws Exception {
         String resource = "/ui/generalUnit/BasicInfoViewTest/Puma Assault Tank PAT-001.blk";
         try (InputStream input = MegaMekLabMainUITest.class.getResourceAsStream(resource)) {

@@ -1622,6 +1622,7 @@ public class MenuBar extends JMenuBar implements ClipboardOwner {
                 UiLoader.loadUi(loadedUnit, unitFile.toString());
             }
         } catch (Exception ex) {
+            logger.error(ex, "Failed to load unit file {}", unitFile);
             PopupMessages.showFileReadError(owner.getFrame(), unitFile.toString(), ex.getMessage());
         }
     }

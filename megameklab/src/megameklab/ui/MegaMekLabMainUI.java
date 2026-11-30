@@ -121,6 +121,15 @@ public abstract class MegaMekLabMainUI extends JPanel
         }
     }
 
+    /**
+     * @return {@code true} once this editor's tabs have been built. Editors are built lazily on first activation, so a
+     *       tab that was restored or opened in the background but never shown has no tabs yet and must not be
+     *       refreshed. It refreshes itself when its tabs are built.
+     */
+    public boolean hasInitializedTabs() {
+        return initializedTabs;
+    }
+
     public EnhancedTabbedPane getConfigPane() {
         return configPane;
     }
