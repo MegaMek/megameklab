@@ -231,6 +231,39 @@ public class AvailabilityTableModel extends AbstractTableModel {
      */
     public void loadFrom(List<ForceGeneratorAvailability> entries, Function<String, String> factionNamer) {
         clear();
+        rows.addAll(rowsOf(entries, factionNamer));
+        fireTableDataChanged();
+    }
+
+    /**
+     * Adds another unit's declared availability to the table, keeping the rows already there. A row that matches an
+     * existing one on faction and year range is skipped, as {@link #addRow(AvailabilityRow)} does.
+     *
+     * @param entries      the other unit's availability entries
+     * @param factionNamer turns a faction code into a display name
+     *
+     * @return how many rows were added
+     */
+    public int addFrom(List<ForceGeneratorAvailability> entries, Function<String, String> factionNamer) {
+        int previousSize = rows.size();
+        for (AvailabilityRow row : rowsOf(entries, factionNamer)) {
+            addRow(row);
+        }
+
+        return rows.size() - previousSize;
+    }
+
+    /**
+     * Splits availability entries into one row per faction code.
+     *
+     * @param entries      the availability entries
+     * @param factionNamer turns a faction code into a display name
+     *
+     * @return the rows, in file order
+     */
+    private static List<AvailabilityRow> rowsOf(List<ForceGeneratorAvailability> entries,
+          Function<String, String> factionNamer) {
+        List<AvailabilityRow> parsedRows = new ArrayList<>();
 
         for (ForceGeneratorAvailability entry : entries) {
             for (String code : entry.availabilityCodes().split(",")) {
@@ -247,7 +280,7 @@ public class AvailabilityTableModel extends AbstractTableModel {
                 String factionCode = trimmed.substring(0, separator);
                 int availability = parseAvailability(trimmed.substring(separator + 1));
 
-                rows.add(new AvailabilityRow(factionCode,
+                parsedRows.add(new AvailabilityRow(factionCode,
                       factionNamer.apply(factionCode),
                       availability,
                       entry.startYear(),
@@ -256,7 +289,7 @@ public class AvailabilityTableModel extends AbstractTableModel {
             }
         }
 
-        fireTableDataChanged();
+        return parsedRows;
     }
 
     /**

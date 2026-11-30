@@ -181,4 +181,37 @@ class AvailabilityTableModelTest {
     void anEmptyTableWritesNothing() {
         assertTrue(model.toAvailabilityEntries().isEmpty());
     }
+
+    @Test
+    void copyingAnotherUnitAddsEveryFactionItDeclares() {
+        // Issue #2369: copying from a custom van gave only a General row, never the Pirate row it declared
+        List<ForceGeneratorAvailability> otherUnit = List.of(
+              ForceGeneratorAvailability.parse("PIR:6,MERC:4"),
+              ForceGeneratorAvailability.parse("3067-3085 FS:7"));
+
+        int added = model.addFrom(otherUnit, NAMER);
+
+        assertEquals(3, added);
+        assertEquals(3, model.getRowCount());
+        assertEquals("PIR", model.getRow(0).factionCode());
+        assertEquals(6, model.getRow(0).availability());
+        assertEquals("MERC", model.getRow(1).factionCode());
+        assertEquals("FS", model.getRow(2).factionCode());
+        assertEquals(3067, model.getRow(2).fromYear(), "The copied year range is kept");
+        assertEquals(3085, model.getRow(2).toYear());
+    }
+
+    @Test
+    void copyingKeepsRowsAlreadyInTheTableAndSkipsExactDuplicates() {
+        model.addRow(new AvailabilityRow("LA", "Lyran Alliance", 5, UNSPECIFIED_YEAR, UNSPECIFIED_YEAR, false));
+        model.addRow(new AvailabilityRow("PIR", "Pirates", 2, UNSPECIFIED_YEAR, UNSPECIFIED_YEAR, false));
+
+        int added = model.addFrom(List.of(ForceGeneratorAvailability.parse("PIR:6,MERC:4")), NAMER);
+
+        assertEquals(1, added, "PIR with the same open range is already there, so only MERC is new");
+        assertEquals(3, model.getRowCount());
+        assertEquals("LA", model.getRow(0).factionCode());
+        assertEquals(2, model.getRow(1).availability(), "The player's existing PIR row is not overwritten");
+        assertEquals("MERC", model.getRow(2).factionCode());
+    }
 }
