@@ -62,7 +62,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 
-import megamek.MMConstants;
 import megamek.client.ui.baseComponents.BooksIcon;
 import megamek.client.ui.baseComponents.DeleteIcon;
 import megamek.client.ui.baseComponents.MulLinkIcon;
@@ -88,6 +87,7 @@ import megameklab.ui.util.FactionComboBox;
 import megameklab.ui.util.IntRangeTextField;
 import megameklab.ui.util.WidthControlComponent;
 import megameklab.util.CConfig;
+import megameklab.util.MulUnitLink;
 
 /**
  * A panel for basic information common to all unit types: name, year, tech level and others.
@@ -915,12 +915,17 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
     }
 
     /**
-     * Opens the Master Unit List in the System Standard Explorer, if possible.
+     * Opens this unit's Master Unit List page in the System Standard Explorer, if possible. The site finds units by
+     * name, so the page comes from the chassis, Clan name and model fields. The MUL ID only decides whether the unit
+     * is on the Master Unit List at all (see {@link #shouldShowMULButton()}).
      */
     private void openMUL() {
         try {
             if (shouldShowMULButton()) {
-                Desktop.getDesktop().browse(URI.create(MMConstants.MUL_URL_PREFIX + txtMulId.getIntVal()));
+                String url = MulUnitLink.unitUrl(txtChassis.getText().trim(), txtClanName.getText().trim(),
+                      txtModel.getText().trim());
+                LOGGER.debug("[MulLink] Opening {}", url);
+                Desktop.getDesktop().browse(URI.create(url));
             }
         } catch (Exception ex) {
             LOGGER.error("", ex);
