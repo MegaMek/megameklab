@@ -49,7 +49,10 @@ ext {
     // decoding is rare, so there is no noticeable cost. Remove once Java 21 builds before the fix are no longer
     // supported. It is also set on applicationDefaultJvmArgs and the SVG mass printer below.
     base64SafeguardJvmOption = '-XX:-UseBASE64Intrinsics'
-    mmlJvmOptions = ['-Xmx1024m', '-Dsun.awt.disablegrab=true', base64SafeguardJvmOption]
+    // Windows: draw glyphs with the JDK rasterizer, not GDI, so letter spacing stays even at fractional font sizes
+    // (MekHQ #11387). See FontRenderingDefaults in MegaMek.
+    fontScalerJvmOption = '-Dsun.java2d.font.scaler=jdk'
+    mmlJvmOptions = ['-Xmx1024m', '-Dsun.awt.disablegrab=true', fontScalerJvmOption, base64SafeguardJvmOption]
     fileStagingDir = "${layout.buildDirectory.get()}/files"
 
     mmDir = "${rootDir}/../megamek"
@@ -113,6 +116,7 @@ application {
     mainClass = 'megameklab.MegaMekLab'
     applicationDefaultJvmArgs = [
             '-Xmx1024m',
+            fontScalerJvmOption,
             base64SafeguardJvmOption,
     ]
 }
