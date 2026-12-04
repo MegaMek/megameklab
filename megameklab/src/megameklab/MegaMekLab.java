@@ -52,6 +52,7 @@ import megamek.client.ui.dialogs.LicensingDialog;
 import megamek.client.ui.dialogs.releaseNotes.ReleaseNotes;
 import megamek.client.ui.panels.battlefieldSupport.ConfigurableBFSCardPanel;
 import megamek.client.ui.preferences.SuitePreferences;
+import megamek.client.ui.util.FontRenderingDefaults;
 import megamek.client.ui.util.UIUtil;
 import megamek.common.battlefieldSupport.cardDrawer.BattlefieldSupportCard;
 import megamek.common.equipment.EquipmentType;
@@ -80,6 +81,8 @@ public class MegaMekLab {
     private static boolean noStartup;
 
     public static void main(String... args) {
+        // Must run before anything touches fonts or Swing; see FontRenderingDefaults (MekHQ #11387).
+        FontRenderingDefaults.apply();
         Locale.setDefault(Locale.Category.FORMAT, SuiteOptions.getNumberFormatLocale());
         MegaMek.setOriginProject(MMLConstants.PROJECT_NAME);
         boolean multiInstanceMode = hasArgument(args, "--multi");
