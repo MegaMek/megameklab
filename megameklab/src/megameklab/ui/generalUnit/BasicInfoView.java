@@ -68,6 +68,7 @@ import megamek.client.ui.baseComponents.MulLinkIcon;
 import megamek.client.ui.comboBoxes.MMComboBox;
 import megamek.client.ui.dialogs.SourceChooserDialog;
 import megamek.client.ui.util.DisplayTextField;
+import megamek.client.ui.util.UIUtil;
 import megamek.common.SimpleTechLevel;
 import megamek.common.SourceBook;
 import megamek.common.SourceBooks;
@@ -87,7 +88,6 @@ import megameklab.ui.util.FactionComboBox;
 import megameklab.ui.util.IntRangeTextField;
 import megameklab.ui.util.WidthControlComponent;
 import megameklab.util.CConfig;
-import megameklab.util.MulUnitLink;
 
 /**
  * A panel for basic information common to all unit types: name, year, tech level and others.
@@ -136,8 +136,8 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
     private final JComboBox<String> cbTechLevel = new JComboBox<>();
     private final IntRangeTextField txtManualBV = new IntRangeTextField(3);
     private final MMComboBox<UnitRole> cbRole = new MMComboBox<>("Role Combo");
-    private final JLabel lblMulId = createLabel("lblMulId", "");
-    private final IntRangeTextField txtMulId = new IntRangeTextField(8);
+    private final JLabel lblMul2Id = createLabel("lblMul2Id", "");
+    private final JTextField txtMul2Id = new JTextField(10);
     private final JButton browseMul = new JButton(new MulLinkIcon());
 
     // Optional Battlefield Support Asset toggle, hidden unless enabled for an eligible unit editor. Governs whether the
@@ -205,15 +205,15 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
 
         gbc.gridx = 0;
         gbc.gridy++;
-        lblMulId.setText(resourceMap.getString("BasicInfoView.txtMulId.text"));
-        add(lblMulId, gbc);
+        lblMul2Id.setText(resourceMap.getString("BasicInfoView.txtMul2Id.text"));
+        add(lblMul2Id, gbc);
         gbc.gridx = 1;
-        txtMulId.setToolTipText(resourceMap.getString("BasicInfoView.txtMulId.tooltip"));
-        txtMulId.addFocusListener(this);
+        txtMul2Id.setToolTipText(resourceMap.getString("BasicInfoView.txtMul2Id.tooltip"));
+        txtMul2Id.addFocusListener(this);
         browseMul.setToolTipText(resourceMap.getString("BasicInfoView.browseMul.tooltip"));
-        browseMul.addActionListener(e -> openMUL());
+        browseMul.addActionListener(e -> UIUtil.showMUL(txtMul2Id.getText().trim(), this));
         var mulPanel = Box.createHorizontalBox();
-        mulPanel.add(txtMulId);
+        mulPanel.add(txtMul2Id);
         mulPanel.add(browseMul);
         add(mulPanel, gbc);
 
@@ -352,7 +352,6 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
             }
         });
 
-        txtMulId.setMinimum(-1);
         lblFaction.setVisible(CConfig.getBooleanParam(CConfig.TECH_SHOW_FACTION));
         cbFaction.setVisible(CConfig.getBooleanParam(CConfig.TECH_SHOW_FACTION));
 
@@ -396,8 +395,8 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
         txtClanName.setVisible(en instanceof Mek);
         lblClanName.setVisible(en instanceof Mek);
         setModel(en.getModel());
-        txtMulId.setText(en.getMulId() + "");
-        browseMul.setEnabled(en.hasMulId());
+        txtMul2Id.setText(en.getMul2Id());
+        browseMul.setEnabled(en.hasMul2Id() && canBrowseDesktop());
         setYear(Math.max(en.getYear(), txtYear.getMinimum()));
         setBuildYear(en.getOriginalBuildYear(), en.getYear());
         setSource(en.getSource());
@@ -818,12 +817,15 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
             listeners.forEach(l -> l.clanNameChanged(txtClanName.getText()));
         } else if (e.getSource() == txtModel) {
             listeners.forEach(l -> l.modelChanged(getModel()));
-        } else if (e.getSource() == txtMulId) {
-            if (txtMulId.getIntVal() < 1) {
-                txtMulId.setText("-1");
+        } else if (e.getSource() == txtMul2Id) {
+            String id = txtMul2Id.getText().trim();
+            if (id.isEmpty() || Entity.isValidMul2Id(id)) {
+                txtMul2Id.setText(id);
+                browseMul.setEnabled(!id.isEmpty() && canBrowseDesktop());
+                listeners.forEach(l -> l.mul2IdChanged(id));
+            } else {
+                txtMul2Id.setText(currentEntity.getMul2Id());
             }
-            browseMul.setEnabled(shouldShowMULButton());
-            listeners.forEach(l -> l.mulIdChanged(txtMulId.getIntVal(-1)));
         } else if (e.getSource() == txtYear) {
             try {
                 int year = Math.max(getTechIntroYear(), baseTA.getIntroductionDate(useClanTechBase()));
@@ -885,16 +887,6 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
     }
 
     /**
-     * The MUL button should be shown when the current MUL ID field has a valid MUL (> 0) and the system seems to
-     * support calling a standard browser.
-     *
-     * @return true when the "Open MUL in Browser" Button can be used
-     */
-    private boolean shouldShowMULButton() {
-        return (txtMulId.getIntVal(-1) > 0) && canBrowseDesktop();
-    }
-
-    /**
      * The sourcebook link button should be shown when any selected sourcebook has a link and the system seems to
      * support calling a standard browser.
      *
@@ -911,25 +903,6 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
             return Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE);
         } catch (RuntimeException ex) {
             return false;
-        }
-    }
-
-    /**
-     * Opens this unit's Master Unit List page in the System Standard Explorer, if possible. The site finds units by
-     * name, so the page comes from the chassis, Clan name and model fields. The MUL ID only decides whether the unit
-     * is on the Master Unit List at all (see {@link #shouldShowMULButton()}).
-     */
-    private void openMUL() {
-        try {
-            if (shouldShowMULButton()) {
-                String url = MulUnitLink.unitUrl(txtChassis.getText().trim(), txtClanName.getText().trim(),
-                      txtModel.getText().trim());
-                LOGGER.debug("[MulLink] Opening {}", url);
-                Desktop.getDesktop().browse(URI.create(url));
-            }
-        } catch (Exception ex) {
-            LOGGER.error("", ex);
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "ERROR", JOptionPane.ERROR_MESSAGE);
         }
     }
 

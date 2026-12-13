@@ -296,8 +296,8 @@ public class DSStructureTab extends ITab implements DropshipBuildListener, Armor
     }
 
     @Override
-    public void mulIdChanged(int mulId) {
-        getSmallCraft().setMulId(mulId);
+    public void mul2IdChanged(String mul2Id) {
+        getSmallCraft().setMul2Id(mul2Id);
         refresh.refreshSummary();
     }
 

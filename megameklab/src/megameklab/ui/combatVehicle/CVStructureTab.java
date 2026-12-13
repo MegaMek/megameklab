@@ -971,8 +971,8 @@ public class CVStructureTab extends ITab implements CVBuildListener, ArmorAlloca
     }
 
     @Override
-    public void mulIdChanged(int mulId) {
-        getTank().setMulId(mulId);
+    public void mul2IdChanged(String mul2Id) {
+        getTank().setMul2Id(mul2Id);
         refresh.refreshSummary();
     }
 
