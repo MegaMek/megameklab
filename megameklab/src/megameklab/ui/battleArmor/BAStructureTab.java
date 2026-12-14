@@ -577,8 +577,8 @@ public class BAStructureTab extends ITab implements BABuildListener, ArmorAlloca
     }
 
     @Override
-    public void mulIdChanged(int mulId) {
-        getBattleArmor().setMulId(mulId);
+    public void mul2IdChanged(String mul2Id) {
+        getBattleArmor().setMul2Id(mul2Id);
         refresh.refreshSummary();
     }
 

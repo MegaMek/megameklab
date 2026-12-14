@@ -767,8 +767,8 @@ public class BMStructureTab extends ITab implements MekBuildListener, ArmorAlloc
     }
 
     @Override
-    public void mulIdChanged(int mulId) {
-        getMek().setMulId(mulId);
+    public void mul2IdChanged(String mul2Id) {
+        getMek().setMul2Id(mul2Id);
         refresh.refreshSummary();
     }
 

@@ -541,8 +541,8 @@ public class CIStructureTab extends ITab implements InfantryBuildListener {
     }
 
     @Override
-    public void mulIdChanged(int mulId) {
-        getInfantry().setMulId(mulId);
+    public void mul2IdChanged(String mul2Id) {
+        getInfantry().setMul2Id(mul2Id);
         refresh.refreshSummary();
     }
 

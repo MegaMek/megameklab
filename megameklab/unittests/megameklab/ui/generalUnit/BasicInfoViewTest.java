@@ -39,9 +39,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
+import java.awt.event.FocusEvent;
 import java.io.InputStream;
 import java.util.Arrays;
+import javax.swing.Box;
 import javax.swing.JCheckBox;
+import javax.swing.JTextField;
 
 import megamek.common.TechConstants;
 import megamek.common.enums.TechBase;
@@ -107,6 +110,32 @@ class BasicInfoViewTest {
         assertEquals(TechBase.IS, techBase);
         assertEquals(TechConstants.T_IS_UNOFFICIAL, techLevel);
         assertFalse(newTE.isClan());
+    }
+
+    @Test
+    void editsOnlyTheCurrentMasterUnitListId() throws EntityLoadingException {
+        Entity unit = loadEntity("Puma Assault Tank PAT-001.blk");
+        int legacyId = unit.getMulId();
+        unit.setMul2Id("002JQKJ7MB");
+        BasicInfoView view = new BasicInfoView(Entity.getMixedTechAdvancement());
+        view.setFromEntity(unit);
+        BuildListener listener = mock(BuildListener.class);
+        view.addListener(listener);
+        JTextField field = Arrays.stream(view.getComponents())
+              .filter(Box.class::isInstance)
+              .flatMap(box -> Arrays.stream(((Box) box).getComponents()))
+              .filter(JTextField.class::isInstance)
+              .map(JTextField.class::cast)
+              .filter(text -> text.getText().equals("002JQKJ7MB"))
+              .findFirst().orElseThrow();
+
+        field.setText(" RH6GF7K36W ");
+        view.focusLost(new FocusEvent(field, FocusEvent.FOCUS_LOST));
+        verify(listener).mul2IdChanged("RH6GF7K36W");
+        field.setText("");
+        view.focusLost(new FocusEvent(field, FocusEvent.FOCUS_LOST));
+        verify(listener).mul2IdChanged("");
+        assertEquals(legacyId, unit.getMulId());
     }
 
     @Test

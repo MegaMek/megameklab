@@ -743,8 +743,8 @@ public class WSStructureTab extends ITab implements AdvancedAeroBuildListener, A
 
 
     @Override
-    public void mulIdChanged(int mulId) {
-        getJumpship().setMulId(mulId);
+    public void mul2IdChanged(String mul2Id) {
+        getJumpship().setMul2Id(mul2Id);
         refresh.refreshSummary();
     }
 

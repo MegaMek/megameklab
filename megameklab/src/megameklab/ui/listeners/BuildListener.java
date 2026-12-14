@@ -67,7 +67,7 @@ public interface BuildListener {
     default void publishedChanged(String published) {
     }
 
-    void mulIdChanged(int mulId);
+    void mul2IdChanged(String mul2Id);
 
     void techBaseChanged(boolean clan, boolean mixed);
 
