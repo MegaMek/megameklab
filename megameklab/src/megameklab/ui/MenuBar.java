@@ -1011,7 +1011,11 @@ public class MenuBar extends JMenuBar implements ClipboardOwner {
         final JMenuItem miValidateCurrentUnit = new JMenuItem(resources.getString("CurrentUnit.text"));
         miValidateCurrentUnit.setName("miValidateCurrentUnit");
         miValidateCurrentUnit.setMnemonic(KeyEvent.VK_U);
-        miValidateCurrentUnit.addActionListener(evt -> UnitUtil.showValidation(owner.getEntity(), owner.getFrame()));
+        miValidateCurrentUnit.addActionListener(evt -> {
+            MegaMekLabMainUI editor = getUnitMainUi();
+            UnitUtil.showValidation(owner.getEntity(), editor == null ? null : editor.getBattlefieldSupportAsset(),
+                  owner.getFrame());
+        });
         miValidateCurrentUnit.setEnabled(isUnitGui());
         unitValidationMenu.add(miValidateCurrentUnit);
 

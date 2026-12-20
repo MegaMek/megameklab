@@ -483,7 +483,7 @@ public abstract class MegaMekLabMainUI extends JPanel
     }
 
     private void warnOnInvalid() {
-        var report = UnitUtil.validateUnit(getEntity());
+        var report = UnitUtil.validateUnit(getEntity(), getBattlefieldSupportAsset());
         if (!report.isBlank()) {
             PopupMessages.showUnitInvalidWarning(getParentFrame(), report);
         }

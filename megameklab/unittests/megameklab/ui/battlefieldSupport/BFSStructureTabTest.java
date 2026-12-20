@@ -10,8 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.ArgumentMatchers.same;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
 
 import java.awt.Component;
 import java.awt.Container;
@@ -33,6 +36,8 @@ import megamek.common.battlefieldSupport.BattlefieldSupportAsset;
 import megamek.common.util.ImageUtil;
 import megamek.common.verifier.TestAsset;
 import megameklab.testing.util.InitializeTypes;
+import megameklab.ui.MegaMekLabMainUI;
+import megameklab.ui.generalUnit.StatusBar;
 import megameklab.ui.util.IntRangeTextField;
 import megameklab.util.UnitUtil;
 import org.junit.jupiter.api.Test;
@@ -60,6 +65,32 @@ class BFSStructureTabTest {
                 validation.verify(() -> UnitUtil.showValidation(same(asset), any()));
             }
         });
+    }
+
+    @Test
+    void baseStatusBarValidatesOnlyTheEnabledLinkedAsset() throws Exception {
+        BattlefieldSupportAsset base = new BattlefieldSupportAsset();
+        BFSLinkedAssetSupport support = new BFSLinkedAssetSupport(() -> base);
+        BattlefieldSupportAsset linkedAsset = support.getBattlefieldSupportAssetCarrier();
+        linkedAsset.addSpecial(BFSSpecial.of("Popup"));
+        support.setBattlefieldSupportAssetEnabled(true);
+        MegaMekLabMainUI editor = mock(MegaMekLabMainUI.class);
+        when(editor.getEntity()).thenReturn(base);
+        when(editor.getBattlefieldSupportAsset()).thenAnswer(invocation -> support.getEnabledAsset());
+        StatusBar statusBar = new StatusBar(editor);
+        JButton validate = findAll(statusBar, JButton.class)
+              .filter(button -> "Validate".equals(button.getText())).findFirst().orElseThrow();
+
+        SwingUtilities.invokeAndWait(() -> {
+            try (MockedStatic<UnitUtil> validation = mockStatic(UnitUtil.class)) {
+                validate.doClick();
+                validation.verify(() -> UnitUtil.showValidation(same(base), same(linkedAsset), any()));
+                support.setBattlefieldSupportAssetEnabled(false);
+                validate.doClick();
+                validation.verify(() -> UnitUtil.showValidation(same(base), isNull(), any()));
+            }
+        });
+        assertTrue(linkedAsset.getSpecials().contains(BFSSpecial.of("Popup")));
     }
 
     @Test
