@@ -38,10 +38,10 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Image;
 import java.awt.Insets;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
-import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.ArrayList;
@@ -106,8 +106,8 @@ import megameklab.ui.util.RefreshListener;
 /**
  * The single construction tab for a Battlefield Support Asset, laid out in three columns: the left column holds the
  * basic unit info and stats, the middle column is the Specials editor, and the right column shows a live card preview
- * with fluff-art and sprite-icon pickers. Assets have no construction rules, so the fields are bound directly to the
- * {@link BattlefieldSupportAsset} with no validation.
+ * with fluff-art and sprite-icon pickers. Available Specials are filtered by Asset type, while existing Specials are
+ * retained for correction through the standard unit validation workflow.
  */
 public class BFSStructureTab extends ITab {
 
@@ -539,7 +539,16 @@ public class BFSStructureTab extends ITab {
         }
         cbAssetType.addActionListener(e -> onAssetTypeChanged());
         chkVeteran.addActionListener(e -> commit());
-        cbKnownSpecial.addActionListener(e -> updateSpecialValueEnabled());
+        cbKnownSpecial.addActionListener(e -> {
+            if (loading) {
+                return;
+            }
+            BFSSpecialType type = (BFSSpecialType) cbKnownSpecial.getSelectedItem();
+            if (type != null && type.takesValue() && type != BFSSpecialType.ARTILLERY) {
+                spnSpecialValue.setValue(type == BFSSpecialType.ECM ? 6 : 1);
+            }
+            updateSpecialValueEnabled();
+        });
         sourceView.setChangeListener(source -> commit());
         for (JTextField field : List.of(txtChassis, txtModel, txtCardTitle, txtCardSubtitle, txtYear)) {
             field.getDocument().addDocumentListener(new DocumentListener() {
@@ -871,7 +880,7 @@ public class BFSStructureTab extends ITab {
         spnMp.setEnabled(mobile);
         spnTmm.setEnabled(mobile);
 
-        updateSpecialValueEnabled();
+        rebuildKnownSpecialOptions();
     }
 
     /**
@@ -915,6 +924,22 @@ public class BFSStructureTab extends ITab {
         loading = true;
         spinner.setValue(value);
         loading = previousLoading;
+    }
+
+    private void rebuildKnownSpecialOptions() {
+        BFSAssetType assetType = getAsset().getAssetType();
+        BFSSpecialType selected = (BFSSpecialType) cbKnownSpecial.getSelectedItem();
+        BFSSpecialType[] allowed = Arrays.stream(BFSSpecialType.values())
+              .filter(type -> type.isAllowedFor(assetType))
+              .toArray(BFSSpecialType[]::new);
+        boolean previousLoading = loading;
+        loading = true;
+        cbKnownSpecial.setModel(new DefaultComboBoxModel<>(allowed));
+        if (selected != null && selected.isAllowedFor(assetType)) {
+            cbKnownSpecial.setSelectedItem(selected);
+        }
+        loading = previousLoading;
+        updateSpecialValueEnabled();
     }
 
     private void updateSpecialValueEnabled() {

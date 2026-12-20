@@ -34,6 +34,7 @@ package megameklab.ui.battlefieldSupport;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.awt.event.ActionEvent;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.text.NumberFormat;
@@ -47,16 +48,17 @@ import javax.swing.border.MatteBorder;
 
 import megamek.client.ui.WrapLayout;
 import megamek.common.battlefieldSupport.BattlefieldSupportAsset;
+import megamek.utilities.DebugEntity;
 import megameklab.ui.BugReportHelper;
 import megameklab.ui.ForceBuildUI;
 import megameklab.ui.MegaMekLabMainUI;
 import megameklab.ui.util.ITab;
 import megameklab.ui.util.RefreshListener;
+import megameklab.util.UnitUtil;
 
 /**
- * The minimal status bar for the standalone Battlefield Support Asset editor. Assets have no construction rules or
- * validation, so this bar only offers Add to Force and Refresh actions and shows the (non-veteran) cost in both BV and
- * BSP.
+ * The minimal status bar for the standalone Battlefield Support Asset editor. This bar offers Validate, Add to Force
+ * and Refresh actions and shows the base cost in both BV and BSP.
  */
 public class BFSStatusBar extends ITab {
 
@@ -86,6 +88,15 @@ public class BFSStatusBar extends ITab {
         reportButtonPanel.add(BugReportHelper.createButton(parent));
         add(reportButtonPanel, BorderLayout.EAST);
 
+        JButton btnValidate = new JButton(I18N.getString("BFSStatusBar.validate.text"));
+        btnValidate.addActionListener(evt -> {
+            if ((evt.getModifiers() & ActionEvent.CTRL_MASK) != 0) {
+                DebugEntity.copyEquipmentState(getEntity());
+            } else {
+                UnitUtil.showValidation(getEntity(), parent.getParentFrame());
+            }
+        });
+
         JButton btnAddToForce = new JButton(I18N.getString("BFSStatusBar.addToForce.text"));
         btnAddToForce.setToolTipText(I18N.getString("BFSStatusBar.addToForce.tooltip"));
         btnAddToForce.addActionListener(evt -> ForceBuildUI.showAndAddEntity(getEntity()));
@@ -94,6 +105,7 @@ public class BFSStatusBar extends ITab {
         refreshButton.setEnabled(false);
         refreshButton.addActionListener(evt -> refresh.refreshAll());
 
+        statusComponents.add(btnValidate);
         statusComponents.add(btnAddToForce);
         statusComponents.add(refreshButton);
         statusComponents.add(costLabel);

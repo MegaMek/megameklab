@@ -1554,7 +1554,9 @@ public class UnitUtil {
         EntityVerifier entityVerifier = EntityVerifier.getInstance(new File("data/mekfiles/UnitVerifierOptions.xml"));
         TestEntity testEntity = null;
 
-        if (unit.hasETypeFlag(Entity.ETYPE_MEK)) {
+        if (unit instanceof BattlefieldSupportAsset asset) {
+            testEntity = new TestAsset(asset, entityVerifier.assetOption, null);
+        } else if (unit.hasETypeFlag(Entity.ETYPE_MEK)) {
             testEntity = new TestMek((Mek) unit, entityVerifier.mekOption, null);
         } else if (unit.hasETypeFlag(Entity.ETYPE_PROTOMEK)) {
             testEntity = new TestProtoMek((ProtoMek) unit, entityVerifier.protomekOption, null);
