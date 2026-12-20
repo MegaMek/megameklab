@@ -835,8 +835,8 @@ public class ASStructureTab extends ITab implements AeroBuildListener, ArmorAllo
 
 
     @Override
-    public void mulIdChanged(int mulId) {
-        getAero().setMulId(mulId);
+    public void mul2IdChanged(String mul2Id) {
+        getAero().setMul2Id(mul2Id);
         refresh.refreshSummary();
 
     }

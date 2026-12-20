@@ -256,8 +256,8 @@ class GEStructureTab extends ITab implements HHWBuildListener, BuildListener {
     }
 
     @Override
-    public void mulIdChanged(int mulId) {
-        getEntity().setMulId(mulId);
+    public void mul2IdChanged(String mul2Id) {
+        getEntity().setMul2Id(mul2Id);
         refresh.refreshSummary();
     }
 

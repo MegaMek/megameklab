@@ -795,8 +795,8 @@ public class PMStructureTab extends ITab implements ProtoMekBuildListener, Armor
     }
 
     @Override
-    public void mulIdChanged(int mulId) {
-        getProtoMek().setMulId(mulId);
+    public void mul2IdChanged(String mul2Id) {
+        getProtoMek().setMul2Id(mul2Id);
         refresh.refreshSummary();
     }
 
