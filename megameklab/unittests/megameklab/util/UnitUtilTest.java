@@ -44,6 +44,8 @@ import java.util.List;
 import megamek.common.CriticalSlot;
 import megamek.common.TechAdvancement;
 import megamek.common.TechConstants;
+import megamek.common.battlefieldSupport.BFSSpecial;
+import megamek.common.battlefieldSupport.BattlefieldSupportAsset;
 import megamek.common.bays.CargoBay;
 import megamek.common.enums.TechBase;
 import megamek.common.equipment.EquipmentType;
@@ -61,6 +63,33 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(value = InitializeTypes.class)
 class UnitUtilTest {
+
+    @Test
+    void combinesBaseAndLinkedAssetValidationWithoutChangingEitherDesign() throws Exception {
+        Entity base = new MekFileParser(new File("testresources", "Sleipnir APC.blk")).getEntity();
+        base.setWeight(base.getWeight() - 5);
+        String baseReport = UnitUtil.validateUnit(base);
+        BattlefieldSupportAsset linkedAsset = new BattlefieldSupportAsset();
+        linkedAsset.setChassis(base.getChassis());
+        linkedAsset.addSpecial(BFSSpecial.of("Popup"));
+
+        String report = UnitUtil.validateUnit(base, linkedAsset);
+
+        assertFalse(baseReport.isBlank());
+        assertTrue(report.startsWith(baseReport));
+        assertTrue(report.contains("Battlefield Support Asset:"));
+        assertTrue(report.contains("Popup is not allowed for Vehicle assets."));
+        assertEquals(List.of(BFSSpecial.of("Popup")), linkedAsset.getSpecials());
+        assertEquals(baseReport, UnitUtil.validateUnit(base, null));
+    }
+
+    @Test
+    void standaloneAssetIsNotValidatedTwice() {
+        BattlefieldSupportAsset asset = new BattlefieldSupportAsset();
+        asset.addSpecial(BFSSpecial.of("Popup"));
+
+        assertEquals(UnitUtil.validateUnit(asset), UnitUtil.validateUnit(asset, asset));
+    }
 
     @Test
     void keepsEveryEnhancementOfALaserWithItAndCountsItsInsulator() throws Exception {

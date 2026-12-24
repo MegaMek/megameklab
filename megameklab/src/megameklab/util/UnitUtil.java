@@ -1554,7 +1554,9 @@ public class UnitUtil {
         EntityVerifier entityVerifier = EntityVerifier.getInstance(new File("data/mekfiles/UnitVerifierOptions.xml"));
         TestEntity testEntity = null;
 
-        if (unit.hasETypeFlag(Entity.ETYPE_MEK)) {
+        if (unit instanceof BattlefieldSupportAsset asset) {
+            testEntity = new TestAsset(asset, entityVerifier.assetOption, null);
+        } else if (unit.hasETypeFlag(Entity.ETYPE_MEK)) {
             testEntity = new TestMek((Mek) unit, entityVerifier.mekOption, null);
         } else if (unit.hasETypeFlag(Entity.ETYPE_PROTOMEK)) {
             testEntity = new TestProtoMek((ProtoMek) unit, entityVerifier.protomekOption, null);
@@ -1593,6 +1595,22 @@ public class UnitUtil {
         }
 
         return sb.toString();
+    }
+
+    /** Validates a base unit and its enabled linked Asset, without changing either design. */
+    public static String validateUnit(Entity unit, @Nullable BattlefieldSupportAsset linkedAsset) {
+        StringBuffer report = new StringBuffer(validateUnit(unit));
+        if (linkedAsset != null && linkedAsset != unit) {
+            String assetReport = validateUnit(linkedAsset);
+            if (!assetReport.isBlank()) {
+                if (!report.isEmpty()) {
+                    report.append("\n");
+                }
+                report.append("Battlefield Support Asset: ").append(linkedAsset.getShortName()).append("\n")
+                      .append(assetReport);
+            }
+        }
+        return report.toString();
     }
 
     public static void removeAllMiscMounted(Entity unit, EquipmentFlag flag) {
@@ -1815,7 +1833,11 @@ public class UnitUtil {
     }
 
     public static void showValidation(Entity entity, JFrame frame) {
-        final String validation = UnitUtil.validateUnit(entity);
+        showValidation(entity, null, frame);
+    }
+
+    public static void showValidation(Entity entity, @Nullable BattlefieldSupportAsset linkedAsset, JFrame frame) {
+        final String validation = UnitUtil.validateUnit(entity, linkedAsset);
         if (validation.isBlank()) {
             PopupMessages.showUnitIsValid(frame);
         } else {

@@ -111,7 +111,7 @@ public class StatusBar extends ITab {
             if ((e.getModifiers() & ActionEvent.CTRL_MASK) != 0) {
                 DebugEntity.copyEquipmentState(getEntity());
             } else {
-                UnitUtil.showValidation(getEntity(), getParentFrame());
+                UnitUtil.showValidation(getEntity(), parent.getBattlefieldSupportAsset(), getParentFrame());
             }
         };
         btnValidate.addActionListener(validationListener);
@@ -228,9 +228,9 @@ public class StatusBar extends ITab {
     }
 
     private void refreshInvalid() {
-        StringBuffer sb = new StringBuffer();
-        invalid.setVisible(!testEntity.correctEntity(sb));
-        invalid.setToolTipText("<html>" + sb.toString().replace("\n", "<br/>") + "</html>");
+        String report = UnitUtil.validateUnit(getEntity(), parent.getBattlefieldSupportAsset());
+        invalid.setVisible(!report.isBlank());
+        invalid.setToolTipText("<html>" + report.replace("\n", "<br/>") + "</html>");
     }
 
     private JFrame getParentFrame() {
