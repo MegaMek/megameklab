@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2025-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -38,14 +38,13 @@ import java.awt.GridBagLayout;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.concurrent.CopyOnWriteArrayList;
-import javax.swing.JLabel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
-import megamek.common.units.Entity;
 import megamek.common.equipment.HandheldWeapon;
+import megamek.common.units.Entity;
 import megameklab.ui.generalUnit.BuildView;
 import megameklab.ui.listeners.HHWBuildListener;
 
@@ -69,32 +68,43 @@ public class HHWChassisView extends BuildView implements ChangeListener {
     private final JSpinner spnArmorWeight = new JSpinner(armorWeightModel);
 
     public HHWChassisView() {
-        ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
+        ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
+
         gbc.gridx = 0;
-        gbc.gridy = 0;
-        var lblWeight = new JLabel(resourceMap.getString("HHWChassisView.lblWeight.text"));
-        lblWeight.setToolTipText(resourceMap.getString("HHWChassisView.lblWeight.tooltip"));
-        add(lblWeight, gbc);
+        add(createLabel(
+              I18N,
+              "lblWeight",
+              "HHWChassisView.lblWeight.text",
+              "HHWChassisView.lblWeight.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblArmorPoints",
+              "HHWChassisView.lblArmorPoints.text",
+              "HHWChassisView.lblArmor.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblArmorWeight",
+              "HHWChassisView.lblArmorWeight.text",
+              "HHWChassisView.lblArmor.tooltip"
+        ), gbc);
+
         gbc.gridx = 1;
-        gbc.gridy = 0;
+        gbc.weightx = 1;
+        spnTonnage.setToolTipText(I18N.getString("HHWChassisView.lblWeight.tooltip"));
         add(spnTonnage, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        var lblArmor = new JLabel(resourceMap.getString("HHWChassisView.lblArmor.text"));
-        lblArmor.setToolTipText(resourceMap.getString("HHWChassisView.lblArmor.tooltip"));
-        add(lblArmor, gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 1;
-        add(spnArmor, gbc);
-        gbc.gridx = 2;
-        gbc.gridy = 1;
-        add(spnArmorWeight, gbc);
-
         spnTonnage.addChangeListener(this);
+        spnArmor.setToolTipText(I18N.getString("HHWChassisView.lblArmor.tooltip"));
+        add(spnArmor, gbc);
         spnArmor.addChangeListener(this);
+        spnArmorWeight.setToolTipText(I18N.getString("HHWChassisView.lblArmor.tooltip"));
+        add(spnArmorWeight, gbc);
         spnArmorWeight.addChangeListener(this);
     }
 

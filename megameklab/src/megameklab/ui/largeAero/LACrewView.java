@@ -32,10 +32,8 @@
  */
 package megameklab.ui.largeAero;
 
-import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.List;
@@ -44,9 +42,9 @@ import java.util.ResourceBundle;
 import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -98,7 +96,11 @@ public class LACrewView extends BuildView implements ActionListener, ChangeListe
     private final JButton btnAssignLifeboats = new JButton();
     private final JButton btnAssignEscapePods = new JButton();
 
-    private final JLabel lblBAMarines = createLabel("lblBAMarines", "");
+    private final JLabel lblBAMarines = createLabel(
+          I18N,
+          "lblBAMarines",
+          "AerospaceCrewView.spnBAMarines.text"
+    );
     private final ITechManager techManager;
     private boolean ignoreChangeEvents = false;
 
@@ -108,132 +110,160 @@ public class LACrewView extends BuildView implements ActionListener, ChangeListe
     }
 
     public void initUI() {
-        JPanel leftPanel = new JPanel(new GridBagLayout());
+        setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
         gbc.insets = STANDARD_INSETS;
 
-        gbc.gridy = 0;
-        leftPanel.add(createLabel(I18N, "lblBaseCrew", "AerospaceCrewView.spnBaseCrew.text"), gbc);
-        leftPanel.add(spnBaseCrew, gbc);
-        spnBaseCrew.addChangeListener(this);
-
-        gbc.gridy++;
-        leftPanel.add(createLabel(I18N, "lblGunners", "AerospaceCrewView.spnGunners.text"), gbc);
-        leftPanel.add(spnGunners, gbc);
-        spnGunners.addChangeListener(this);
-
-        gbc.gridy++;
-        leftPanel.add(createLabel(I18N,
+        gbc.gridx = 0;
+        add(createLabel(
+              I18N,
+              "lblBaseCrew",
+              "AerospaceCrewView.spnBaseCrew.text"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblGunners",
+              "AerospaceCrewView.spnGunners.text"
+        ), gbc);
+        add(createLabel(
+              I18N,
               "lblTotalCrew",
               "AerospaceCrewView.lblTotalCrew.text",
-              "AerospaceCrewView.lblTotalCrew.tooltip"), gbc);
+              "AerospaceCrewView.lblTotalCrew.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblOfficers",
+              "AerospaceCrewView.spnOfficers.text"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblBayPersonnel",
+              "AerospaceCrewView.lblBayPersonnel.text"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblPassengers",
+              "AerospaceCrewView.spnPassengers.text"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblMarines",
+              "AerospaceCrewView.spnMarines.text"
+        ), gbc);
+        add(lblBAMarines, gbc);
+
+        gbc.gridx++;
+        gbc.weightx = 1;
+        add(spnBaseCrew, gbc);
+        spnBaseCrew.addChangeListener(this);
+        add(spnGunners, gbc);
+        spnGunners.addChangeListener(this);
         lblTotalCrew.setToolTipText(I18N.getString("AerospaceCrewView.lblTotalCrew.tooltip"));
-        leftPanel.add(lblTotalCrew, gbc);
-        lblTotalCrew.setHorizontalAlignment(JLabel.RIGHT);
-
-        gbc.gridy++;
-        leftPanel.add(createLabel(I18N, "lblOfficers", "AerospaceCrewView.spnOfficers.text"), gbc);
-        leftPanel.add(spnOfficers, gbc);
+        add(lblTotalCrew, gbc);
+        lblTotalCrew.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(spnOfficers, gbc);
         spnOfficers.addChangeListener(this);
-
-        gbc.gridy++;
-        leftPanel.add(createLabel(I18N, "lblBayPersonnel", "AerospaceCrewView.lblBayPersonnel.text"), gbc);
-        leftPanel.add(lblBayPersonnel, gbc);
-        lblBayPersonnel.setHorizontalAlignment(JLabel.RIGHT);
-
-        gbc.gridy++;
-        leftPanel.add(createLabel(I18N, "lblPassengers", "AerospaceCrewView.spnPassengers.text"), gbc);
-        leftPanel.add(spnPassengers, gbc);
+        add(lblBayPersonnel, gbc);
+        lblBayPersonnel.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(spnPassengers, gbc);
         spnPassengers.addChangeListener(this);
-
-        gbc.gridy++;
-        leftPanel.add(createLabel(I18N, "lblMarines", "AerospaceCrewView.spnMarines.text"), gbc);
-        leftPanel.add(spnMarines, gbc);
+        add(spnMarines, gbc);
         spnMarines.addChangeListener(this);
-
-        gbc.gridy++;
-        lblBAMarines.setText(I18N.getString("AerospaceCrewView.spnBAMarines.text"));
-        leftPanel.add(lblBAMarines, gbc);
-        leftPanel.add(spnBAMarines, gbc);
+        add(spnBAMarines, gbc);
         spnBAMarines.addChangeListener(this);
 
-        gbc.gridy++;
+        gbc.gridx = 0;
+        gbc.gridy = 8;
         gbc.gridwidth = 2;
         btnAssignLifeboats.setText(I18N.getString("AerospaceCrewView.btnAssignLifeboats.text"));
         btnAssignLifeboats.setToolTipText(I18N.getString("AerospaceCrewView.btnAssignLifeboats.tooltip"));
-        leftPanel.add(btnAssignLifeboats, gbc);
+        add(btnAssignLifeboats, gbc);
         btnAssignLifeboats.addActionListener(this);
 
-        JPanel rightPanel = new JPanel(new GridBagLayout());
-        gbc = new GridBagConstraints();
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = STANDARD_INSETS;
+        gbc.gridx = 2;
         gbc.gridy = 0;
-        gbc.gridwidth = 2;
-        gbc.anchor = GridBagConstraints.CENTER;
-        gbc.fill = GridBagConstraints.NONE;
-        JLabel quartersHeader = new JLabel(I18N.getString("AerospaceCrewView.lblQuarters.text")) {
-            @Override
-            public Dimension getPreferredSize() {
-                // make the height align with the other text fields, so the whole grid aligns well
-                return new Dimension(super.getPreferredSize().width, lblBayPersonnel.getPreferredSize().height);
-            }
-        };
-        rightPanel.add(quartersHeader, gbc);
-        gbc.anchor = GridBagConstraints.EAST;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 0;
         gbc.gridwidth = 1;
-
-        gbc.gridy++;
-        rightPanel.add(createLabel(I18N, "lblQuartersFirstClass", "AerospaceCrewView.spnQuartersFirstClass.text"), gbc);
-        rightPanel.add(spnQuartersFirstClass, gbc);
-        spnQuartersFirstClass.addChangeListener(this);
-
-        gbc.gridy++;
-        rightPanel.add(createLabel(I18N, "lblQuartersStandard", "AerospaceCrewView.spnQuartersStandard.text"), gbc);
-        rightPanel.add(spnQuartersStandard, gbc);
-        spnQuartersStandard.addChangeListener(this);
-
-        gbc.gridy++;
-        rightPanel.add(createLabel(I18N, "lblQuartersSecondClass", "AerospaceCrewView.spnQuartersSecondClass.text"),
-              gbc);
-        rightPanel.add(spnQuartersSecondClass, gbc);
-        spnQuartersSecondClass.addChangeListener(this);
-
-        gbc.gridy++;
-        rightPanel.add(createLabel(I18N, "lblQuartersSteerage", "AerospaceCrewView.spnQuartersSteerage.text"), gbc);
-        rightPanel.add(spnQuartersSteerage, gbc);
-        spnQuartersSteerage.addChangeListener(this);
-
-        gbc.gridy++;
-        gbc.gridwidth = 2;
+        add(new JLabel(), gbc);
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        add(createLabel(
+              I18N,
+              "lblQuartersFirstClass",
+              "AerospaceCrewView.spnQuartersFirstClass.text"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblQuartersStandard",
+              "AerospaceCrewView.spnQuartersStandard.text"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblQuartersSecondClass",
+              "AerospaceCrewView.spnQuartersSecondClass.text"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblQuartersSteerage",
+              "AerospaceCrewView.spnQuartersSteerage.text"
+        ), gbc);
+        gbc.weightx = 1;
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
         btnAssignQuarters.setText(I18N.getString("AerospaceCrewView.btnAssignQuarters.text"));
         btnAssignQuarters.setToolTipText(I18N.getString("AerospaceCrewView.btnAssignQuarters.tooltip"));
-        rightPanel.add(btnAssignQuarters, gbc);
+        add(btnAssignQuarters, gbc);
         btnAssignQuarters.addActionListener(this);
 
-        gbc.gridy++;
+        gbc.gridx++;
+        gbc.gridy = 0;
         gbc.gridwidth = 1;
-        rightPanel.add(createLabel(I18N, "lblLifeBoats", "AerospaceCrewView.spnLifeboats.text"), gbc);
-        rightPanel.add(spnLifeboats, gbc);
-        spnLifeboats.addChangeListener(this);
+        add(new JLabel(
+              I18N.getString("AerospaceCrewView.lblQuarters.text"),
+              SwingConstants.CENTER
+        ), gbc);
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        add(spnQuartersFirstClass, gbc);
+        spnQuartersFirstClass.addChangeListener(this);
+        add(spnQuartersStandard, gbc);
+        spnQuartersStandard.addChangeListener(this);
+        add(spnQuartersSecondClass, gbc);
+        spnQuartersSecondClass.addChangeListener(this);
+        add(spnQuartersSteerage, gbc);
+        spnQuartersSteerage.addChangeListener(this);
 
-        gbc.gridy++;
-        rightPanel.add(createLabel(I18N, "lblEscapePods", "AerospaceCrewView.spnEscapePods.text"), gbc);
-        rightPanel.add(spnEscapePods, gbc);
+        gbc.gridx = 2;
+        gbc.gridy = 6;
+        gbc.weightx = 0;
+        add(createLabel(
+              I18N,
+              "lblLifeBoats",
+              "AerospaceCrewView.spnLifeboats.text"
+        ), gbc);
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        add(createLabel(
+              I18N,
+              "lblEscapePods",
+              "AerospaceCrewView.spnEscapePods.text"
+        ), gbc);
+
+        gbc.gridx++;
+        gbc.gridy = 6;
+        gbc.weightx = 1;
+        add(spnLifeboats, gbc);
+        spnLifeboats.addChangeListener(this);
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        add(spnEscapePods, gbc);
         spnEscapePods.addChangeListener(this);
 
-        gbc.gridy++;
-        gbc.gridwidth = 2;
+        gbc.gridx = 2;
+        gbc.gridy = 8;
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
         btnAssignEscapePods.setText(I18N.getString("AerospaceCrewView.btnAssignEscapePods.text"));
         btnAssignEscapePods.setToolTipText(I18N.getString("AerospaceCrewView.btnAssignEscapePods.tooltip"));
-        rightPanel.add(btnAssignEscapePods, gbc);
+        add(btnAssignEscapePods, gbc);
         btnAssignEscapePods.addActionListener(this);
-
-        setLayout(new GridLayout(1, 2, 10, 0));
-        add(leftPanel);
-        add(rightPanel);
     }
 
     public void setFromEntity(Aero aero) {
@@ -258,12 +288,12 @@ public class LACrewView extends BuildView implements ActionListener, ChangeListe
 
         if (techManager.isLegal(BattleArmor.getConstructionTechAdvancement(EntityWeightClass.WEIGHT_MEDIUM))) {
             spnBAMarines.setValue(aero.getNBattleArmor());
-            lblBAMarines.setVisible(true);
-            spnBAMarines.setVisible(true);
+            lblBAMarines.setEnabled(true);
+            spnBAMarines.setEnabled(true);
         } else {
             spnBAMarines.setValue(0);
-            lblBAMarines.setVisible(false);
-            spnBAMarines.setVisible(false);
+            lblBAMarines.setEnabled(false);
+            spnBAMarines.setEnabled(false);
         }
 
         Map<TestAero.Quarters, Integer> sizes = TestAero.Quarters.getQuartersByType(aero);

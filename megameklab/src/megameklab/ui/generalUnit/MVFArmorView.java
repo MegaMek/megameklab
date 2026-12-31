@@ -39,15 +39,17 @@ import java.awt.event.ActionListener;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.concurrent.CopyOnWriteArrayList;
-import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JSpinner;
+import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
+import megamek.client.ui.util.DisplayTextField;
 import megamek.common.TechConstants;
 import megamek.common.enums.TechRating;
 import megamek.common.equipment.ArmorType;
@@ -60,6 +62,7 @@ import megamek.common.units.EntityMovementMode;
 import megamek.common.units.EntityWeightClass;
 import megamek.common.units.Mek;
 import megamek.common.verifier.TestEntity;
+import megamek.common.verifier.TestSupportVehicle;
 import megameklab.ui.listeners.ArmorAllocationListener;
 import megameklab.ui.util.CustomComboBox;
 import megameklab.ui.util.TechComboBox;
@@ -91,15 +94,28 @@ public class MVFArmorView extends BuildView implements ActionListener, ChangeLis
     private final SpinnerNumberModel tonnageModel = new SpinnerNumberModel(0.0, 0.0, null, 0.5);
     private final SpinnerNumberModel factorModel = new SpinnerNumberModel(0, 0, null, 1);
     private final JSpinner spnTonnage = new JSpinner(tonnageModel);
+    private final JLabel emptyPatchwork = new JLabel();
     private final JCheckBox chkPatchwork = new JCheckBox();
+    private final JLabel patchworkInfo = new SmallFontHelpTextLabel(
+          I18N.getString("ArmorView.patchworkInfo"),
+          SwingConstants.CENTER
+    );
     private final JButton btnMaximize = new JButton();
     private final JButton btnUseRemaining = new JButton();
     private final JLabel lblArmorTonnage = createLabel("lblArmorTonnage", "");
-    private final JLabel lblArmorType = createLabel(I18N,
+    private final JLabel lblArmorType = createLabel(
+          I18N,
           "lblArmorType",
           "ArmorView.cbArmorType.text",
-          "ArmorView.cbArmorType.tooltip");
-    private final JLabel patchworkInfo = new SmallFontHelpTextLabel(I18N.getString("ArmorView.patchworkInfo"));
+          "ArmorView.cbArmorType.tooltip"
+    );
+    private final JTextField txtPointsPerTon = new DisplayTextField();
+    private final JLabel lblPointsPerTon = createLabel(
+          I18N,
+          "lblPointsPerTon",
+          "ArmorView.lblPointsPerTon.text",
+          "ArmorView.lblPointsPerTon.tooltip"
+    );
 
     private final ITechManager techManager;
 
@@ -141,56 +157,49 @@ public class MVFArmorView extends BuildView implements ActionListener, ChangeLis
         btnUseRemaining.setText(I18N.getString("ArmorView.btnRemaining.text"));
         btnUseRemaining.setActionCommand(CMD_REMAINING);
         btnUseRemaining.setToolTipText(I18N.getString("ArmorView.btnRemaining.tooltip"));
-        cbSVTechRating.setToolTipText(I18N.getString("ArmorView.cbSVTechRating.tooltip"));
+        cbSVTechRating.setToolTipText(I18N.getString("ArmorView.lblSVTechRating.tooltip"));
 
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
         gbc.insets = STANDARD_INSETS;
 
-        gbc.gridy++;
-        gbc.gridwidth = GridBagConstraints.REMAINDER;
-        add(chkPatchwork, gbc);
-
-        gbc.gridy++;
-        add(Box.createVerticalStrut(4), gbc);
-
-        gbc.gridy++;
-        add(patchworkInfo, gbc);
-
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.gridy++;
-        gbc.gridwidth = 1;
+        gbc.gridx = 0;
+        add(emptyPatchwork, gbc);
         add(lblArmorType, gbc);
+
+        if (supportVee) {
+            add(createLabel(
+                  I18N,
+                  "lblSVTechRating",
+                  "ArmorView.lblSVTechRating.text",
+                  "ArmorView.lblSVTechRating.tooltip"
+            ), gbc);
+        }
+
+        add(lblPointsPerTon, gbc);
+        add(lblArmorTonnage, gbc);
+
+        gbc.gridx++;
+        gbc.weightx = 1;
+        add(chkPatchwork, gbc);
         add(cbArmorType, gbc);
 
         if (supportVee) {
             for (TechRating r : TechRating.values()) {
                 cbSVTechRating.addItem(r);
             }
-            gbc.gridy++;
-            JLabel label = createLabel(I18N,
-                  "lblSVTechRating",
-                  "ArmorView.cbSVTechRating.text",
-                  "ArmorView.cbSVTechRating.tooltip");
-            add(label, gbc);
             add(cbSVTechRating, gbc);
         }
 
-        gbc.gridy++;
-        gbc.gridwidth = 1;
-        add(lblArmorTonnage, gbc);
+        txtPointsPerTon.setToolTipText(I18N.getString("ArmorView.lblPointsPerTon.tooltip"));
+        txtPointsPerTon.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtPointsPerTon, gbc);
         add(spnTonnage, gbc);
-
-        gbc.fill = GridBagConstraints.NONE;
-        gbc.gridwidth = GridBagConstraints.REMAINDER;
-        gbc.gridy++;
-        add(Box.createVerticalStrut(4), gbc);
-
-        gbc.gridy++;
         add(btnMaximize, gbc);
-
-        gbc.gridy++;
         add(btnUseRemaining, gbc);
+        add(patchworkInfo, gbc);
 
         chkPatchwork.addActionListener(this);
         cbArmorType.addActionListener(this);
@@ -229,12 +238,18 @@ public class MVFArmorView extends BuildView implements ActionListener, ChangeLis
         spnTonnage.removeChangeListener(this);
         chkPatchwork.removeActionListener(this);
         cbArmorType.setSelectedItem(ArmorType.forEntity(en));
+        if ((etype & (Entity.ETYPE_SMALL_CRAFT | Entity.ETYPE_JUMPSHIP)) == 0) {
+            emptyPatchwork.setVisible(true);
+            chkPatchwork.setVisible(true);
+        } else {
+            emptyPatchwork.setVisible(false);
+            chkPatchwork.setVisible(false);
+        }
         if ((!ignoreEntityPatchwork && en.hasPatchworkArmor()) || (ignoreEntityPatchwork && isPatchwork())) {
             cbArmorType.setEnabled(false);
             tonnageModel.setValue(Math.min(UnitUtil.getMaximumArmorTonnage(en), en.getLabArmorTonnage()));
             factorModel.setValue(en.getTotalOArmor());
             spnTonnage.setEnabled(false);
-            chkPatchwork.setVisible(true);
             chkPatchwork.setSelected(true);
             btnMaximize.setEnabled(false);
             btnUseRemaining.setEnabled(false);
@@ -243,10 +258,13 @@ public class MVFArmorView extends BuildView implements ActionListener, ChangeLis
             cbArmorType.setVisible(false);
             lblArmorTonnage.setVisible(false);
             spnTonnage.setVisible(false);
+            txtPointsPerTon.setVisible(false);
+            lblPointsPerTon.setVisible(false);
             btnMaximize.setVisible(false);
             btnUseRemaining.setVisible(false);
             patchworkInfo.setVisible(true);
         } else {
+            lblArmorType.setEnabled(cbArmorType.getItemCount() >= 2);
             cbArmorType.setEnabled(cbArmorType.getItemCount() >= 2);
             tonnageModel.setValue(Math.min(UnitUtil.getMaximumArmorTonnage(en), en.getLabArmorTonnage()));
             tonnageModel.setMaximum(UnitUtil.getMaximumArmorTonnage(en));
@@ -261,6 +279,8 @@ public class MVFArmorView extends BuildView implements ActionListener, ChangeLis
             cbArmorType.setVisible(true);
             lblArmorTonnage.setVisible(true);
             spnTonnage.setVisible(true);
+            txtPointsPerTon.setVisible(true);
+            lblPointsPerTon.setVisible(true);
             btnMaximize.setVisible(true);
             btnUseRemaining.setVisible(true);
             patchworkInfo.setVisible(false);
@@ -284,6 +304,19 @@ public class MVFArmorView extends BuildView implements ActionListener, ChangeLis
             spnTonnage.setToolTipText(I18N.getString("ArmorView.spnTonnage.tooltip"));
             spnTonnage.setModel(tonnageModel);
         }
+        if (en.hasPatchworkArmor()) {
+            txtPointsPerTon.setText("-");
+        } else if (en.getWeightClass() == EntityWeightClass.WEIGHT_SMALL_SUPPORT) {
+            lblPointsPerTon.setText(I18N.getString("ArmorView.lblKgPerPoint.text"));
+            lblPointsPerTon.setToolTipText(I18N.getString("ArmorView.lblKgPerPoint.tooltip"));
+            txtPointsPerTon.setText(String.format("%d", (int) (TestSupportVehicle.armorWeightPerPoint(en) * 1000)));
+            txtPointsPerTon.setToolTipText(I18N.getString("ArmorView.lblKgPerPoint.tooltip"));
+        } else {
+            lblPointsPerTon.setText(I18N.getString("ArmorView.lblPointsPerTon.text"));
+            lblPointsPerTon.setToolTipText(I18N.getString("ArmorView.lblPointsPerTon.tooltip"));
+            txtPointsPerTon.setText(String.format("%3.2f", UnitUtil.getArmorPointsPerTon(en)));
+            txtPointsPerTon.setToolTipText(I18N.getString("ArmorView.lblPointsPerTon.tooltip"));
+        }
 
         cbArmorType.addActionListener(this);
         spnTonnage.addChangeListener(this);
@@ -306,12 +339,10 @@ public class MVFArmorView extends BuildView implements ActionListener, ChangeLis
             cbArmorType.addItem(armor);
             previousArmorAllowed |= armor == previousArmor;
         }
-        if (((etype & (Entity.ETYPE_SMALL_CRAFT | Entity.ETYPE_JUMPSHIP)) == 0)
-              && techManager.isLegal(Entity.getPatchworkArmorAdvancement())
-              && !svLimitedArmor) {
-            chkPatchwork.setVisible(true);
+        if (techManager.isLegal(Entity.getPatchworkArmorAdvancement()) && !svLimitedArmor) {
+            chkPatchwork.setEnabled(true);
         } else {
-            chkPatchwork.setVisible(false);
+            chkPatchwork.setEnabled(false);
             chkPatchwork.setSelected(false);
         }
         if (previousArmorAllowed) {
@@ -322,6 +353,7 @@ public class MVFArmorView extends BuildView implements ActionListener, ChangeLis
             cbArmorType.setSelectedIndex(0);
         }
         cbArmorType.showTechBase(techManager.useMixedTech());
+        lblArmorType.setEnabled(cbArmorType.getItemCount() >= 2);
         cbArmorType.setEnabled(cbArmorType.getItemCount() >= 2);
     }
 

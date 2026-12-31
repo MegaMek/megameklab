@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.JCheckBox;
+import javax.swing.JLabel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.event.ChangeEvent;
@@ -111,67 +112,62 @@ public class PMChassisView extends BuildView implements ActionListener, ChangeLi
     }
 
     private void initUI() {
-        ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
-        motiveTypeNames = resourceMap.getString("ProtomekChassisView.cbMotiveType.values").split(",");
+        ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
+        motiveTypeNames = I18N.getString("ProtomekChassisView.cbMotiveType.values").split(",");
 
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.anchor = GridBagConstraints.WEST;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
 
         gbc.gridx = 0;
-        gbc.gridy = 0;
-        add(createLabel(resourceMap, "lblTonnage", "ProtomekChassisView.spnTonnage.text",
-              "ProtomekChassisView.spnTonnage.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 0;
-        spnTonnage.setToolTipText(resourceMap.getString("ProtomekChassisView.spnTonnage.tooltip"));
+        add(createLabel(
+              I18N,
+              "lblTonnage",
+              "ProtomekChassisView.spnTonnage.text",
+              "ProtomekChassisView.spnTonnage.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblMotiveType",
+              "ProtomekChassisView.cbMotiveType.text"
+        ), gbc);
+        add(new JLabel(), gbc);
+        add(createLabel(
+              I18N,
+              "lblEnhancements",
+              "ProtomekChassisView.lblEnhancements.text"
+        ), gbc);
+
+        gbc.gridx++;
+        gbc.weightx = 1;
+        spnTonnage.setToolTipText(I18N.getString("ProtomekChassisView.spnTonnage.tooltip"));
         add(spnTonnage, gbc);
         spnTonnage.addChangeListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        add(createLabel(resourceMap, "lblMotiveType", "ProtomekChassisView.cbMotiveType.text"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 1;
         cbMotiveType.addItem(MOTIVE_TYPE_BIPED);
         cbMotiveType.addItem(MOTIVE_TYPE_QUAD);
         cbMotiveType.addItem(MOTIVE_TYPE_GLIDER);
         add(cbMotiveType, gbc);
         cbMotiveType.addActionListener(this);
-
-        gbc.gridx = 1;
-        gbc.gridy++;
-        chkMainGun.setText(resourceMap.getString("ProtomekChassisView.chkMainGun.text"));
-        chkMainGun.setToolTipText(resourceMap.getString("ProtomekChassisView.chkMainGun.tooltip"));
+        chkMainGun.setText(I18N.getString("ProtomekChassisView.chkMainGun.text"));
+        chkMainGun.setToolTipText(I18N.getString("ProtomekChassisView.chkMainGun.tooltip"));
         add(chkMainGun, gbc);
         chkMainGun.addActionListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        add(createLabel(resourceMap, "lblEnhancements", "ProtomekChassisView.lblEnhancements.text"), gbc);
-
-        gbc.gridx = 1;
-        chkMyomerBooster.setText(resourceMap.getString("ProtomekChassisView.chkMyomerBooster.text"));
-        chkMyomerBooster.setToolTipText(resourceMap.getString("ProtomekChassisView.chkMyomerBooster.tooltip"));
+        chkMyomerBooster.setText(I18N.getString("ProtomekChassisView.chkMyomerBooster.text"));
+        chkMyomerBooster.setToolTipText(I18N.getString("ProtomekChassisView.chkMyomerBooster.tooltip"));
         add(chkMyomerBooster, gbc);
         chkMyomerBooster.addActionListener(this);
-
-        gbc.gridy++;
-        chkPartialWing.setText(resourceMap.getString("ProtomekChassisView.chkPartialWing.text"));
-        chkPartialWing.setToolTipText(resourceMap.getString("ProtomekChassisView.chkPartialWing.tooltip"));
+        chkPartialWing.setText(I18N.getString("ProtomekChassisView.chkPartialWing.text"));
+        chkPartialWing.setToolTipText(I18N.getString("ProtomekChassisView.chkPartialWing.tooltip"));
         add(chkPartialWing, gbc);
         chkPartialWing.addActionListener(this);
-
-        gbc.gridy++;
-        chkMagneticClamps.setText(resourceMap.getString("ProtomekChassisView.chkMagneticClamps.text"));
-        chkMagneticClamps.setToolTipText(resourceMap.getString("ProtomekChassisView.chkMagneticClamps.tooltip"));
+        chkMagneticClamps.setText(I18N.getString("ProtomekChassisView.chkMagneticClamps.text"));
+        chkMagneticClamps.setToolTipText(I18N.getString("ProtomekChassisView.chkMagneticClamps.tooltip"));
         add(chkMagneticClamps, gbc);
         chkMagneticClamps.addActionListener(this);
-
-        gbc.gridy++;
-        chkISInterface.setText(resourceMap.getString("ProtomekChassisView.chkISInterface.text"));
-        chkISInterface.setToolTipText(resourceMap.getString("ProtomekChassisView.chkISInterface.tooltip"));
+        chkISInterface.setText(I18N.getString("ProtomekChassisView.chkISInterface.text"));
+        chkISInterface.setToolTipText(I18N.getString("ProtomekChassisView.chkISInterface.tooltip"));
         add(chkISInterface, gbc);
         chkISInterface.addActionListener(this);
     }

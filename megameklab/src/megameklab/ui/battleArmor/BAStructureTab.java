@@ -38,8 +38,9 @@ import java.awt.Insets;
 import java.util.List;
 import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
-import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 import megamek.common.CriticalSlot;
@@ -95,6 +96,7 @@ public class BAStructureTab extends ITab implements BABuildListener, ArmorAlloca
     }
 
     public void setUpPanels() {
+        setLayout(new GridBagLayout());
         panBasicInfo = new BasicInfoView(getBattleArmor().getConstructionTechAdvancement());
         panChassis = new BAChassisView(panBasicInfo);
         panMovement = new MovementView(panBasicInfo);
@@ -111,12 +113,12 @@ public class BAStructureTab extends ITab implements BABuildListener, ArmorAlloca
         panEnhancements.setBorder(BorderFactory.createTitledBorder("Enhancements"));
         panBasicInfo.showBattlefieldSupportAssetControl(eSource instanceof BFSLinkedEditor);
 
-        setLayout(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-
-        Box leftPanel = Box.createVerticalBox();
-        Box midPanel = Box.createVerticalBox();
-        Box rightPanel = Box.createVerticalBox();
+        JPanel leftPanel = new JPanel();
+        JPanel midPanel = new JPanel();
+        JPanel rightPanel = new JPanel();
+        leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
+        midPanel.setLayout(new BoxLayout(midPanel, BoxLayout.Y_AXIS));
+        rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
 
         leftPanel.add(panBasicInfo);
         leftPanel.add(iconView);
@@ -128,16 +130,19 @@ public class BAStructureTab extends ITab implements BABuildListener, ArmorAlloca
         rightPanel.add(panEnhancements);
         rightPanel.add(panManipulator);
 
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
         gbc.gridy = 0;
-        gbc.anchor = GridBagConstraints.NORTH;
+        gbc.fill = java.awt.GridBagConstraints.NONE;
+        gbc.weightx = 0.0;
+        gbc.weighty = 1.0;
+        gbc.anchor = GridBagConstraints.NORTHWEST;
         gbc.insets = new Insets(5, 5, 5, 5);
         add(leftPanel, gbc);
+        gbc.gridx = 1;
         add(midPanel, gbc);
+        gbc.gridx = 2;
         add(rightPanel, gbc);
-        // add a row that will take up vertical space to top-align the content
-        gbc.gridy++;
-        gbc.weighty = 1;
-        add(Box.createVerticalGlue(), gbc);
     }
 
     public JLabel createLabel(String text) {
@@ -545,6 +550,7 @@ public class BAStructureTab extends ITab implements BABuildListener, ArmorAlloca
                 logger.error("", ex);
             }
         }
+        panArmor.setFromEntity(getBattleArmor());
         refresh.refreshBuild();
         refresh.refreshStatus();
         refresh.refreshSummary();

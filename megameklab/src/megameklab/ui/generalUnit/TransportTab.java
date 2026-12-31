@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2017-2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2017-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -37,12 +37,12 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -57,10 +57,12 @@ import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableColumn;
 
 import jakarta.annotation.Nullable;
+import megamek.client.ui.util.DisplayTextField;
 import megamek.common.bays.Bay;
 import megamek.common.bays.InfantryBay;
 import megamek.common.equipment.DockingCollar;
 import megamek.common.equipment.Transporter;
+import megamek.common.ui.SmallFontHelpTextLabel;
 import megamek.common.units.Entity;
 import megamek.common.units.EntityWeightClass;
 import megamek.common.units.InfantryCompartment;
@@ -84,16 +86,32 @@ import megameklab.util.UnitUtil;
  * @author Neoancient
  */
 public class TransportTab extends IView implements ActionListener, ChangeListener {
+    private final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Tabs");
     private static final MMLogger LOGGER = MMLogger.create(TransportTab.class);
 
-    private final JLabel lblDockingHardpoints = new JLabel();
-    private final JLabel lblMaxHardpoints = new JLabel();
+    private final JLabel lblDockingHardpoints = createLabel(
+          I18N,
+          "lblDockingHardpoints",
+          "TransportTab.lblDockingHardpoints.text",
+          "TransportTab.lblDockingHardpoints.tooltip"
+    );
+    private final JLabel lblMaxHardpoints = new SmallFontHelpTextLabel(SwingConstants.CENTER);
     private final SpinnerNumberModel spnHardpointsModel = new SpinnerNumberModel(0, 0, null, 1);
     private final JSpinner spnDockingHardpoints = new JSpinner(spnHardpointsModel);
+    private final JLabel lblTroopSpace = createLabel(I18N,
+          "lblTroopSpace",
+          "TransportTab.lblTroopSpace.text",
+          "TransportTab.lblTroopSpace.tooltip"
+    );
     private final JSpinner spnTroopSpace = new JSpinner(new SpinnerNumberModel(0.0, 0.0, null, 0.5));
+    private final JLabel lblPodTroopSpace = createLabel(I18N,
+          "lblPodTroopSpace",
+          "TransportTab.lblPodTroopSpace.text",
+          "TransportTab.lblPodTroopSpace.tooltip"
+    );
     private final JSpinner spnPodTroopSpace = new JSpinner(new SpinnerNumberModel(0.0, 0.0, null, 0.5));
-    private final JLabel lblMaxDoors = new JLabel();
-    private final JLabel lblMinDoors = new JLabel();
+    private final DisplayTextField txtMaxDoors = new DisplayTextField();
+    private final DisplayTextField txtMinDoors = new DisplayTextField();
     private final InstalledBaysModel modelInstalled = new InstalledBaysModel();
     private final JTable tblInstalled = new JTable(modelInstalled);
     private final AvailableBaysModel modelAvailable = new AvailableBaysModel();
@@ -101,7 +119,6 @@ public class TransportTab extends IView implements ActionListener, ChangeListene
     private final JButton btnRemoveBay = new JButton();
     private final JButton btnAddBay = new JButton();
     private final JButton btnAddToCargo = new JButton();
-    private final JPanel panTroopSpace = new JPanel();
 
     private TableColumn podColumn;
 
@@ -113,135 +130,116 @@ public class TransportTab extends IView implements ActionListener, ChangeListene
     }
 
     private void initUI() {
-        ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Tabs");
-
         setLayout(new BorderLayout());
-        if (getEntity().hasETypeFlag(Entity.ETYPE_JUMPSHIP)) {
-            JPanel panHardpoints = new JPanel();
-            lblDockingHardpoints.setText(resourceMap.getString("TransportTab.spnDockingHardpoints.text"));
-            panHardpoints.add(lblDockingHardpoints);
-            panHardpoints.add(spnDockingHardpoints);
-            Dimension size = new Dimension(60, 25);
-            spnDockingHardpoints.setPreferredSize(size);
-            add(panHardpoints, BorderLayout.NORTH);
-            spnDockingHardpoints.addChangeListener(this);
-            spnDockingHardpoints.setToolTipText(resourceMap.getString("TransportTab.spnDockingHardpoints.tooltip"));
-            panHardpoints.add(new JLabel(resourceMap.getString("TransportTab.spnMaxHardpoints.text")));
-            panHardpoints.add(lblMaxHardpoints);
-            lblMaxHardpoints.setToolTipText(resourceMap.getString("TransportTab.spnMaxHardpoints.tooltip"));
-        } else {
-            Dimension size = new Dimension(60, 25);
-            spnTroopSpace.setPreferredSize(size);
-            spnPodTroopSpace.setPreferredSize(size);
-            panTroopSpace.setLayout(new GridBagLayout());
-            GridBagConstraints gbc = new GridBagConstraints();
-            gbc.gridx = 0;
-            gbc.gridy = 0;
-            panTroopSpace.add(new JLabel(resourceMap.getString("TransportTab.spnTroopSpace.text")), gbc);
-            spnTroopSpace.setToolTipText(resourceMap.getString("TransportTab.spnTroopSpace.tooltip"));
-            spnTroopSpace.addChangeListener(this);
-            gbc.gridx = 1;
-            panTroopSpace.add(spnTroopSpace, gbc);
-            if (getEntity().isSupportVehicle()) {
-                gbc.gridx = 0;
-                gbc.gridy = 1;
-                panTroopSpace.add(new JLabel(resourceMap.getString("TransportTab.spnPodTroopSpace.text")), gbc);
-                spnTroopSpace.setToolTipText(resourceMap.getString("TransportTab.spnPodTroopSpace.tooltip"));
-                gbc.gridx = 1;
-                panTroopSpace.add(spnPodTroopSpace, gbc);
-                spnPodTroopSpace.addChangeListener(this);
-            }
-            add(panTroopSpace, BorderLayout.NORTH);
-        }
-
         JPanel bayPanel = new JPanel(new GridBagLayout());
         add(bayPanel, BorderLayout.CENTER);
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 5, 5, 5);
-        gbc.anchor = GridBagConstraints.NORTHWEST;
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 2;
-        bayPanel.add(new JLabel(resourceMap.getString("TransportTab.lblCurrentBays.text")), gbc);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
 
-        gbc.gridy++;
-        if (getEntity().isAero()) {
-            gbc.gridwidth = 1;
-            gbc.gridx = 0;
-            bayPanel.add(new JLabel(resourceMap.getString("TransportTab.lblMaxDoors.text")), gbc);
-            gbc.gridx = GridBagConstraints.RELATIVE;
-            bayPanel.add(lblMaxDoors, gbc);
+        gbc.gridy = 0;
+        bayPanel.add(new JLabel(I18N.getString("TransportTab.lblCurrentBays.text")), gbc);
+        bayPanel.add(new JLabel(), gbc);
+        bayPanel.add(new JLabel(), gbc);
+        bayPanel.add(new JLabel(), gbc);
+        bayPanel.add(new JLabel(I18N.getString("TransportTab.lblAvailableBays.text")), gbc);
+
+        if (getEntity().hasETypeFlag(Entity.ETYPE_JUMPSHIP)) {
             gbc.gridy++;
-            gbc.gridx = 0;
-            bayPanel.add(new JLabel(resourceMap.getString("TransportTab.lblMinDoors.text")), gbc);
-            gbc.gridx = GridBagConstraints.RELATIVE;
-            bayPanel.add(lblMinDoors, gbc);
+            bayPanel.add(lblDockingHardpoints, gbc);
+            gbc.weightx = 1;
+            spnDockingHardpoints.setToolTipText(I18N.getString("TransportTab.lblDockingHardpoints.tooltip"));
+            bayPanel.add(spnDockingHardpoints, gbc);
+            spnDockingHardpoints.addChangeListener(this);
+            gbc.gridy++;
+            gbc.weightx = 0;
+            bayPanel.add(new JLabel(), gbc);
+            gbc.weightx = 1;
+            bayPanel.add(lblMaxHardpoints, gbc);
+        } else {
+            gbc.gridy++;
+            bayPanel.add(lblTroopSpace, gbc);
+            gbc.weightx = 1;
+            spnTroopSpace.setToolTipText(I18N.getString("TransportTab.lblTroopSpace.tooltip"));
+            bayPanel.add(spnTroopSpace, gbc);
+            spnTroopSpace.addChangeListener(this);
+
+            if (getEntity().isSupportVehicle()) {
+                gbc.weightx = 0;
+                bayPanel.add(lblPodTroopSpace, gbc);
+                gbc.weightx = 1;
+                spnPodTroopSpace.setToolTipText(I18N.getString("TransportTab.lblPodTroopSpace.tooltip"));
+                bayPanel.add(spnPodTroopSpace, gbc);
+                spnPodTroopSpace.addChangeListener(this);
+            }
         }
 
-        gbc.gridx = 0;
+        if (getEntity().isAero()) {
+            gbc.gridy++;
+            gbc.weightx = 0;
+            bayPanel.add(new JLabel(I18N.getString("TransportTab.lblMinDoors.text"), SwingConstants.RIGHT), gbc);
+            gbc.weightx = 1;
+            txtMinDoors.setHorizontalAlignment(SwingConstants.RIGHT);
+            bayPanel.add(txtMinDoors, gbc);
+            gbc.weightx = 0;
+            bayPanel.add(new JLabel(I18N.getString("TransportTab.lblMaxDoors.text"), SwingConstants.RIGHT), gbc);
+            gbc.weightx = 1;
+            txtMaxDoors.setHorizontalAlignment(SwingConstants.RIGHT);
+            bayPanel.add(txtMaxDoors, gbc);
+        }
+
         gbc.gridy++;
-        gbc.gridwidth = 1;
-        btnRemoveBay.setText(resourceMap.getString("TransportTab.btnRemoveBay.text"));
-        btnRemoveBay.setToolTipText(resourceMap.getString("TransportTab.btnRemoveBay.tooltip"));
+        gbc.gridwidth = 2;
+        btnRemoveBay.setText(I18N.getString("TransportTab.btnRemoveBay.text"));
+        btnRemoveBay.setToolTipText(I18N.getString("TransportTab.btnRemoveBay.tooltip"));
         bayPanel.add(btnRemoveBay, gbc);
         btnRemoveBay.addActionListener(this);
-
-        gbc.gridx = 1;
-        btnAddToCargo.setText(resourceMap.getString("TransportTab.btnAddToCargo.text"));
-        btnAddToCargo.setToolTipText(resourceMap.getString("TransportTab.btnAddToCargo.tooltip"));
+        bayPanel.add(new JLabel(), gbc);
+        btnAddBay.setText(I18N.getString("TransportTab.btnAddBay.text"));
+        btnAddBay.setToolTipText(I18N.getString("TransportTab.btnAddBay.tooltip"));
+        bayPanel.add(btnAddBay, gbc);
+        btnAddBay.addActionListener(this);
+        btnAddToCargo.setText(I18N.getString("TransportTab.btnAddToCargo.text"));
+        btnAddToCargo.setToolTipText(I18N.getString("TransportTab.btnAddToCargo.tooltip"));
         bayPanel.add(btnAddToCargo, gbc);
         btnAddToCargo.addActionListener(this);
 
-        gbc.gridx = 0;
         gbc.gridy++;
-        gbc.gridwidth = 3;
+        gbc.gridwidth = 4;
         gbc.gridheight = GridBagConstraints.REMAINDER;
         bayPanel.add(new JScrollPane(tblInstalled), gbc);
-
-        gbc.gridx = 3;
-        gbc.gridy = 0;
-        gbc.gridwidth = 1;
-        gbc.gridheight = 1;
-        bayPanel.add(new JLabel(resourceMap.getString("TransportTab.lblAvailableBays.text")), gbc);
-
-        gbc.gridy = (getEntity().isAero() ? 3 : 2);
-        btnAddBay.setText(resourceMap.getString("TransportTab.btnAddBay.text"));
-        btnAddBay.setToolTipText(resourceMap.getString("TransportTab.btnAddBay.tooltip"));
-        bayPanel.add(btnAddBay, gbc);
-        btnAddBay.addActionListener(this);
-
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        gbc.gridheight = GridBagConstraints.REMAINDER;
         bayPanel.add(new JScrollPane(tblAvailable), gbc);
 
         tblInstalled.setRowHeight(24);
         TableColumn col = tblInstalled.getColumnModel().getColumn(InstalledBaysModel.COL_SIZE);
         col.setCellEditor(new SpinnerCellEditor(InstalledBaysModel.COL_SIZE));
         DefaultTableCellRenderer renderer = new DefaultTableCellRenderer();
-        renderer.setToolTipText(resourceMap.getString("TransportTab.colSize.tooltip"));
+        renderer.setToolTipText(I18N.getString("TransportTab.colSize.tooltip"));
         col.setCellRenderer(renderer);
         col = tblInstalled.getColumnModel().getColumn(InstalledBaysModel.COL_DOORS);
         col.setCellEditor(new SpinnerCellEditor(InstalledBaysModel.COL_DOORS));
         renderer = new DefaultTableCellRenderer();
-        renderer.setToolTipText(resourceMap.getString("TransportTab.colDoors.tooltip"));
+        renderer.setToolTipText(I18N.getString("TransportTab.colDoors.tooltip"));
         col.setCellRenderer(renderer);
         col = tblInstalled.getColumnModel().getColumn(InstalledBaysModel.COL_TONNAGE);
         col.setCellEditor(new SpinnerCellEditor(InstalledBaysModel.COL_TONNAGE));
         renderer = new DefaultTableCellRenderer();
-        renderer.setToolTipText(resourceMap.getString("TransportTab.colTonnage.tooltip"));
+        renderer.setToolTipText(I18N.getString("TransportTab.colTonnage.tooltip"));
         col.setCellRenderer(renderer);
         col = tblInstalled.getColumnModel().getColumn(InstalledBaysModel.COL_PERSONNEL);
         renderer = new DefaultTableCellRenderer();
-        renderer.setToolTipText(resourceMap.getString("TransportTab.colPersonnel.tooltip"));
+        renderer.setToolTipText(I18N.getString("TransportTab.colPersonnel.tooltip"));
         col.setCellRenderer(renderer);
         col = tblInstalled.getColumnModel().getColumn(InstalledBaysModel.COL_FACING);
         podColumn = tblInstalled.getColumnModel().getColumn(InstalledBaysModel.COL_POD);
         if (getEntity().hasETypeFlag(Entity.ETYPE_JUMPSHIP)) {
-            JComboBox<Integer> cb = new JComboBox<>(new Integer[] { Jumpship.LOC_NOSE,
-                                                                    Jumpship.LOC_FLS, Jumpship.LOC_FRS,
-                                                                    Jumpship.LOC_ALS, Jumpship.LOC_ARS,
-                                                                    Jumpship.LOC_AFT });
+            JComboBox<Integer> cb = new JComboBox<>(
+                  new Integer[] { Jumpship.LOC_NOSE,
+                                  Jumpship.LOC_FLS, Jumpship.LOC_FRS,
+                                  Jumpship.LOC_ALS, Jumpship.LOC_ARS,
+                                  Jumpship.LOC_AFT
+                  });
             col.setCellEditor(new DefaultCellEditor(cb));
             cb.setRenderer(new DefaultListCellRenderer() {
                 @Override
@@ -257,7 +255,7 @@ public class TransportTab extends IView implements ActionListener, ChangeListene
 
             });
             renderer = new DefaultTableCellRenderer();
-            renderer.setToolTipText(resourceMap.getString("TransportTab.colFacing.tooltip"));
+            renderer.setToolTipText(I18N.getString("TransportTab.colFacing.tooltip"));
             col.setCellRenderer(renderer);
         } else {
             tblInstalled.getColumnModel().removeColumn(col);
@@ -293,18 +291,21 @@ public class TransportTab extends IView implements ActionListener, ChangeListene
         refreshDockingHardpoints();
 
         if (getEntity().isAero()) {
-            lblMaxDoors.setText(String.valueOf(TestAero.maxBayDoors(getAero())));
-            lblMinDoors.setText(String.valueOf(doorsRequired()));
+            txtMaxDoors.setText(String.valueOf(TestAero.maxBayDoors(getAero())));
+            txtMinDoors.setText(String.valueOf(doorsRequired()));
         }
         if (canMountInfantryCompartment()) {
-            panTroopSpace.setVisible(true);
+            lblTroopSpace.setVisible(true);
+            spnTroopSpace.setVisible(true);
             final double total = getEntity().getTroopCarryingSpace();
             final double pod = getEntity().getPodMountedTroopCarryingSpace();
             spnTroopSpace.setValue(total - pod);
+            lblPodTroopSpace.setEnabled(getEntity().isOmni());
             spnPodTroopSpace.setValue(pod);
             spnPodTroopSpace.setEnabled(getEntity().isOmni());
         } else {
-            panTroopSpace.setVisible(false);
+            lblTroopSpace.setVisible(false);
+            spnTroopSpace.setVisible(false);
             spnTroopSpace.setValue(0.0);
             spnPodTroopSpace.setValue(0.0);
         }
@@ -338,7 +339,10 @@ public class TransportTab extends IView implements ActionListener, ChangeListene
             int max = TestAdvancedAerospace.getMaxDockingHardpoints(getJumpship());
             spnHardpointsModel.setValue(Math.min(getJumpship().getDockingCollars().size(), max));
             spnHardpointsModel.setMaximum(max);
-            lblMaxHardpoints.setText(Integer.toString(max));
+            lblMaxHardpoints.setText(MessageFormat.format(
+                  I18N.getString("TransportTab.lblMaxDockingHardpoints.text")
+                  , Integer.toString(max)
+            ));
         }
     }
 

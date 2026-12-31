@@ -32,12 +32,10 @@
  */
 package megameklab.ui.largeAero;
 
-import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import javax.swing.BorderFactory;
-import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 
@@ -72,7 +70,6 @@ import megameklab.util.UnitUtil;
  * @author Neoancient
  */
 public class DSStructureTab extends ITab implements DropshipBuildListener, ArmorAllocationListener {
-    private JPanel masterPanel;
     private BasicInfoView panInfo;
     private DSChassisView panChassis;
     private MVFArmorView panArmor;
@@ -88,14 +85,12 @@ public class DSStructureTab extends ITab implements DropshipBuildListener, Armor
 
     public DSStructureTab(EntitySource eSource) {
         super(eSource);
-        setLayout(new BorderLayout());
         setUpPanels();
-        this.add(masterPanel, BorderLayout.CENTER);
         refresh();
     }
 
     private void setUpPanels() {
-        masterPanel = new JPanel(new GridBagLayout());
+        setLayout(new GridBagLayout());
         panInfo = new BasicInfoView(getSmallCraft().getConstructionTechAdvancement());
         panChassis = new DSChassisView(panInfo);
         panArmor = new MVFArmorView(panInfo);
@@ -120,12 +115,9 @@ public class DSStructureTab extends ITab implements DropshipBuildListener, Armor
               new TransportSummaryItem(),
               new SpecialsSummaryItem());
 
-        GridBagConstraints gbc;
-
         JPanel leftPanel = new JPanel();
         JPanel midPanel = new JPanel();
         JPanel rightPanel = new JPanel();
-
         leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
         midPanel.setLayout(new BoxLayout(midPanel, BoxLayout.Y_AXIS));
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
@@ -138,13 +130,12 @@ public class DSStructureTab extends ITab implements DropshipBuildListener, Armor
         midPanel.add(panMovement);
         midPanel.add(panFuel);
         midPanel.add(panSummary);
-        midPanel.add(Box.createHorizontalStrut(300));
 
         rightPanel.add(panArmor);
         rightPanel.add(panArmorAllocation);
         rightPanel.add(panCrew);
 
-        gbc = new GridBagConstraints();
+        GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.fill = java.awt.GridBagConstraints.NONE;
@@ -152,11 +143,11 @@ public class DSStructureTab extends ITab implements DropshipBuildListener, Armor
         gbc.weighty = 1.0;
         gbc.anchor = GridBagConstraints.NORTHWEST;
         gbc.insets = new Insets(5, 5, 5, 5);
-        masterPanel.add(leftPanel, gbc);
+        add(leftPanel, gbc);
         gbc.gridx = 1;
-        masterPanel.add(midPanel, gbc);
+        add(midPanel, gbc);
         gbc.gridx = 2;
-        masterPanel.add(rightPanel, gbc);
+        add(rightPanel, gbc);
 
         panInfo.setBorder(BorderFactory.createTitledBorder("Basic Information"));
         panChassis.setBorder(BorderFactory.createTitledBorder("Chassis"));

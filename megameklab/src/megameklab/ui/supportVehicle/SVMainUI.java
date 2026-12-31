@@ -71,7 +71,6 @@ import megameklab.util.CConfig;
 public class SVMainUI extends MegaMekLabMainUI implements BFSLinkedEditor {
 
     private SVStructureTab structureTab;
-    private SVArmorTab armorTab;
     private AbstractEquipmentTab equipmentTab;
     private TransportTab transportTab;
     private PreviewTab previewTab;
@@ -109,7 +108,6 @@ public class SVMainUI extends MegaMekLabMainUI implements BFSLinkedEditor {
 
         statusbar = new SVStatusBar(this);
         structureTab = new SVStructureTab(this);
-        armorTab = new SVArmorTab(this, structureTab.getTechManager());
         equipmentTab = new SVEquipmentTab(this);
         buildTab = new SVBuildTab(this);
         transportTab = new TransportTab(this);
@@ -120,7 +118,6 @@ public class SVMainUI extends MegaMekLabMainUI implements BFSLinkedEditor {
         bfsTab = new BFSStructureTab(this, assetSupport);
         bfsTab.addRefreshedListener(this);
         bfsTabScroll = new TabScrollPane(bfsTab);
-        armorTab.addRefreshedListener(this);
         equipmentTab.addRefreshedListener(this);
         buildTab.addRefreshedListener(this);
         transportTab.addRefreshedListener(this);
@@ -132,8 +129,7 @@ public class SVMainUI extends MegaMekLabMainUI implements BFSLinkedEditor {
         previewTab = new PreviewTab(this);
         analysisTab = new AnalysisTab(this);
 
-        configPane.addTab("Structure", new TabScrollPane(structureTab));
-        configPane.addTab("Armor", new TabScrollPane(armorTab));
+        configPane.addTab("Structure/Armor", new TabScrollPane(structureTab));
         configPane.addTab("Equipment", equipmentTab);
         configPane.addTab("Assign Criticals", new TabScrollPane(buildTab));
         configPane.addTab("Transport", new TabScrollPane(transportTab));
@@ -168,7 +164,6 @@ public class SVMainUI extends MegaMekLabMainUI implements BFSLinkedEditor {
     public void refreshAll() {
         super.refreshAll();
         structureTab.refresh();
-        armorTab.refresh();
         equipmentTab.refresh();
         buildTab.refresh();
         transportTab.refresh();
@@ -223,7 +218,7 @@ public class SVMainUI extends MegaMekLabMainUI implements BFSLinkedEditor {
 
     @Override
     public void refreshArmor() {
-        armorTab.refresh();
+        super.refreshArmor();
     }
 
     @Override

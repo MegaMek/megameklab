@@ -65,8 +65,6 @@ import megamek.common.equipment.EquipmentType;
 import megamek.common.equipment.MiscType;
 import megamek.common.interfaces.ITechManager;
 import megameklab.ui.EntitySource;
-import megameklab.ui.generalUnit.BuildView;
-import megameklab.ui.generalUnit.StandardBuildLabel;
 import megameklab.ui.util.EquipmentTableModel;
 import megameklab.ui.util.IView;
 import megameklab.ui.util.RefreshListener;
@@ -74,23 +72,23 @@ import megameklab.ui.util.TabScrollPane;
 import megameklab.util.CConfig;
 
 public class CIArmorView extends IView implements ActionListener, ChangeListener {
-    private final ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
+    private final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
     private RefreshListener refresh = null;
 
     private final static String CARD_TABLE = "table";
     private final static String CARD_CUSTOM = "custom";
 
-    private final JButton addArmorButton = new JButton(resourceMap.getString("CIArmorView.addArmor"));
-    private final JButton removeArmorButton = new JButton(resourceMap.getString("CIArmorView.removeArmor"));
+    private final JButton addArmorButton = new JButton(I18N.getString("CIArmorView.addArmor"));
+    private final JButton removeArmorButton = new JButton(I18N.getString("CIArmorView.removeArmor"));
 
     private final JToggleButton hideUnavailableButton = new JToggleButton(
-          resourceMap.getString("CIArmorView.unavailable"), true);
+          I18N.getString("CIArmorView.unavailable"), true);
     private final JToggleButton createCustomArmorButton = new JToggleButton(
-          resourceMap.getString("CIArmorView.createCustomArmor"));
+          I18N.getString("CIArmorView.createCustomArmor"));
 
     private final JTextField txtFilter = new JTextField("", 15);
     private final JButton cancelTextFilter = new JButton("X");
-    private final JButton tableModeButton = new JButton(resourceMap.getString("CIArmorView.switchTableColumns"));
+    private final JButton tableModeButton = new JButton(I18N.getString("CIArmorView.switchTableColumns"));
     private boolean tableMode = true;
 
     private final EquipmentTableModel masterEquipmentList;
@@ -102,12 +100,12 @@ public class CIArmorView extends IView implements ActionListener, ChangeListener
     private final JTextField armorName = new JTextField(getInfantry().getCustomArmorName() != null ?
           getInfantry().getCustomArmorName() : "", 10);
     private final JSpinner armorValue = new JSpinner(new SpinnerNumberModel(1.0, 0.5, 3.0, 0.5));
-    private final JCheckBox chEncumber = new JCheckBox(resourceMap.getString("CIArmorView.encumbering"));
-    private final JCheckBox chSpaceSuit = new JCheckBox(resourceMap.getString("CIArmorView.spaceSuit"));
-    private final JCheckBox chDEST = new JCheckBox(resourceMap.getString("CIArmorView.dest"));
-    private final JCheckBox chSneakCamo = new JCheckBox(resourceMap.getString("CIArmorView.sneakCamo"));
-    private final JCheckBox chSneakIR = new JCheckBox(resourceMap.getString("CIArmorView.sneakIr"));
-    private final JCheckBox chSneakECM = new JCheckBox(resourceMap.getString("CIArmorView.sneakEcm"));
+    private final JCheckBox chEncumber = new JCheckBox(I18N.getString("CIArmorView.encumbering"));
+    private final JCheckBox chSpaceSuit = new JCheckBox(I18N.getString("CIArmorView.spaceSuit"));
+    private final JCheckBox chDEST = new JCheckBox(I18N.getString("CIArmorView.dest"));
+    private final JCheckBox chSneakCamo = new JCheckBox(I18N.getString("CIArmorView.sneakCamo"));
+    private final JCheckBox chSneakIR = new JCheckBox(I18N.getString("CIArmorView.sneakIr"));
+    private final JCheckBox chSneakECM = new JCheckBox(I18N.getString("CIArmorView.sneakEcm"));
 
     public CIArmorView(EntitySource eSource, ITechManager techManager) {
         super(eSource);
@@ -423,34 +421,28 @@ public class CIArmorView extends IView implements ActionListener, ChangeListener
     private TabScrollPane getCustomArmorPanel() {
         JPanel wrapperPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         JPanel customArmorPanel = new JPanel(new GridBagLayout());
-        customArmorPanel.setBorder(BorderFactory.createTitledBorder(resourceMap.getString("CIArmorView.customArmor")));
+        customArmorPanel.setBorder(BorderFactory.createTitledBorder(I18N.getString("CIArmorView.customArmor")));
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.anchor = GridBagConstraints.WEST;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = BuildView.STANDARD_INSETS;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
 
-        gbc.gridy = 0;
-        customArmorPanel.add(new StandardBuildLabel(resourceMap.getString("CIArmorView.name")), gbc);
+        gbc.gridx = 0;
+        customArmorPanel.add(new JLabel(I18N.getString("CIArmorView.name"), SwingConstants.RIGHT), gbc);
+        customArmorPanel.add(new JLabel(I18N.getString("CIArmorView.damageDivisor"), SwingConstants.RIGHT), gbc);
+        customArmorPanel.add(chEncumber, gbc);
+        customArmorPanel.add(chDEST, gbc);
+        customArmorPanel.add(chSneakIR, gbc);
+
+        gbc.gridx++;
+        gbc.weightx = 1;
         customArmorPanel.add(armorName, gbc);
         armorName.addCaretListener(ev -> checkCustomArmorValid());
-
-        gbc.gridy++;
-        customArmorPanel.add(new StandardBuildLabel(resourceMap.getString("CIArmorView.damageDivisor")), gbc);
         customArmorPanel.add(armorValue, gbc);
         JFormattedTextField damageDivisorTextField = ((DefaultEditor) armorValue.getEditor()).getTextField();
         damageDivisorTextField.setEditable(false);
-
-        gbc.gridy++;
-        gbc.anchor = GridBagConstraints.NORTHWEST;
-        customArmorPanel.add(chEncumber, gbc);
         customArmorPanel.add(chSpaceSuit, gbc);
-        gbc.gridy++;
-        customArmorPanel.add(chDEST, gbc);
         customArmorPanel.add(chSneakCamo, gbc);
-        gbc.gridy++;
-        customArmorPanel.add(chSneakIR, gbc);
-        gbc.weightx = 1;
-        gbc.weighty = 0.01;
         customArmorPanel.add(chSneakECM, gbc);
 
         wrapperPanel.add(customArmorPanel);
@@ -488,7 +480,7 @@ public class CIArmorView extends IView implements ActionListener, ChangeListener
         buttonPanel.add(hideUnavailableButton);
 
         var hideTogglesPanel = Box.createHorizontalBox();
-        hideTogglesPanel.add(new JLabel(resourceMap.getString("CIArmorView.hide")));
+        hideTogglesPanel.add(new JLabel(I18N.getString("CIArmorView.hide")));
         hideTogglesPanel.add(buttonPanel);
         hideTogglesPanel.setBackground(UIManager.getColor("Table.background"));
         hideTogglesPanel.setOpaque(true);
@@ -552,7 +544,7 @@ public class CIArmorView extends IView implements ActionListener, ChangeListener
                 equipmentSorter.sort();
             }
         });
-        textAndButtonPanel.add(new JLabel(resourceMap.getString("CIArmorView.textFilter")));
+        textAndButtonPanel.add(new JLabel(I18N.getString("CIArmorView.textFilter")));
         textAndButtonPanel.add(txtFilter);
         cancelTextFilter.setForeground(GUIPreferences.getInstance().getWarningColor());
         cancelTextFilter.addActionListener(e -> txtFilter.setText(""));

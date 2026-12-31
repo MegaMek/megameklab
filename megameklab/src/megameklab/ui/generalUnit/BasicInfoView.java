@@ -49,18 +49,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.concurrent.CopyOnWriteArrayList;
-import javax.swing.Box;
-import javax.swing.DefaultListCellRenderer;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JOptionPane;
-import javax.swing.JScrollPane;
-import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
+import javax.swing.*;
 
 import megamek.client.ui.baseComponents.BooksIcon;
 import megamek.client.ui.baseComponents.DeleteIcon;
@@ -86,7 +75,6 @@ import megameklab.ui.listeners.BuildListener;
 import megameklab.ui.util.CustomComboBox;
 import megameklab.ui.util.FactionComboBox;
 import megameklab.ui.util.IntRangeTextField;
-import megameklab.ui.util.WidthControlComponent;
 import megameklab.util.CConfig;
 
 /**
@@ -114,36 +102,56 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
     private String[] techBaseNames;
     private TechAdvancement baseTA;
 
-    private final ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
-    private final JTextField txtChassis = new JTextField(WidthControlComponent.TEXT_FIELD_COLUMNS);
+    private final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
+    private final JTextField txtChassis = new JTextField();
     private final JTextField txtClanName = new JTextField();
-    private final JLabel lblClanName = createLabel(resourceMap, "lblClanName", "BasicInfoView.txtClanName.text",
-          "BasicInfoView.txtClanName.tooltip");
+    private final JLabel lblClanName = createLabel(
+          I18N, "lblClanName",
+          "BasicInfoView.txtClanName.text",
+          "BasicInfoView.txtClanName.tooltip"
+    );
     private final JTextField txtModel = new JTextField();
     private final IntRangeTextField txtYear = new IntRangeTextField();
     private final IntRangeTextField txtBuildYear = new IntRangeTextField();
-    private final JLabel lblBuildYear = createLabel("lblBuildYear", "");
+    private final JLabel lblBuildYear = createLabel(
+          I18N,
+          "lblBuildYear",
+          "BasicInfoView.txtBuildYear.text",
+          "BasicInfoView.txtBuildYear.tooltip"
+    );
     private final FactionComboBox cbFaction = new FactionComboBox();
-    private final JLabel lblFaction = createLabel("lblFaction", "");
+    private final JLabel lblFaction = createLabel(
+          I18N,
+          "lblFaction",
+          "BasicInfoView.cbFaction.text",
+          "BasicInfoView.cbFaction.tooltip"
+    );
     private final DisplayTextField txtSource = new DisplayTextField(15);
     private final JButton sourceMulLinkButton = new JButton(new MulLinkIcon());
     private final DisplayTextField txtPublished = new DisplayTextField(15);
     private final JButton publishedMulLinkButton = new JButton(new MulLinkIcon());
-    private final JLabel lblNonCanonSource = createLabel("lblNonCanonSource", "");
-    private final Box modelPanel = Box.createHorizontalBox();
-    private final Component nonCanonSourceGap = Box.createHorizontalStrut(4);
+    private final JLabel lblNonCanonSource = createLabel(
+          I18N,
+          "lblNonCanonSource",
+          "BasicInfoView.lblNonCanonSource.text"
+    );
     private final CustomComboBox<Integer> cbTechBase = new CustomComboBox<>(i -> String.valueOf(techBaseNames[i]));
     private final JComboBox<String> cbTechLevel = new JComboBox<>();
     private final IntRangeTextField txtManualBV = new IntRangeTextField(3);
     private final MMComboBox<UnitRole> cbRole = new MMComboBox<>("Role Combo");
-    private final JLabel lblMul2Id = createLabel("lblMul2Id", "");
+    private final JLabel lblMul2Id = createLabel(
+          I18N,
+          "lblMul2Id",
+          "BasicInfoView.lblMul2Id.text",
+          "BasicInfoView.lblMul2Id.tooltip"
+    );
     private final JTextField txtMul2Id = new JTextField(10);
     private final JButton browseMul = new JButton(new MulLinkIcon());
 
     // Optional Battlefield Support Asset toggle, hidden unless enabled for an eligible unit editor. Governs whether the
     // editor's Asset tab is shown; not an entity property, so it is set by the owning structure tab, not setFromEntity.
     private final JCheckBox chkBattlefieldSupportAsset = new JCheckBox(
-          resourceMap.getString("BasicInfoView.battlefieldSupportAsset.text"));
+          I18N.getString("BasicInfoView.battlefieldSupportAsset.text"));
 
     private final List<BuildListener> listeners = new CopyOnWriteArrayList<>();
     private final SourceBooks sourceBooks = new SourceBooks();
@@ -164,108 +172,157 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
     // endregion Constructors
 
     private void initUI() {
-        techBaseNames = resourceMap.getString("BasicInfoView.cbTechBase.values").split(",");
+        techBaseNames = I18N.getString("BasicInfoView.cbTechBase.values").split(",");
 
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-
-        gbc.gridx = 0;
-        gbc.gridy = 0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.EAST;
         gbc.insets = STANDARD_INSETS;
+
+        gbc.gridy = 0;
+        add(createLabel(
+              I18N,
+              "lblChassis",
+              "BasicInfoView.txtChassis.text",
+              "BasicInfoView.txtChassis.tooltip"
+        ), gbc);
         gbc.weightx = 1;
-        add(createLabel(resourceMap, "lblChassis", "BasicInfoView.txtChassis.text",
-              "BasicInfoView.txtChassis.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 0;
-        txtChassis.setToolTipText(resourceMap.getString("BasicInfoView.txtChassis.tooltip"));
+        txtChassis.setToolTipText(I18N.getString("BasicInfoView.txtChassis.tooltip"));
         add(txtChassis, gbc);
         txtChassis.addFocusListener(this);
 
-        gbc.gridx = 0;
         gbc.gridy++;
+        gbc.weightx = 0;
         add(lblClanName, gbc);
-        gbc.gridx = 1;
-        txtClanName.setToolTipText(resourceMap.getString("BasicInfoView.txtModel.tooltip"));
+        gbc.weightx = 1;
+        txtClanName.setToolTipText(I18N.getString("BasicInfoView.txtModel.tooltip"));
         add(txtClanName, gbc);
         txtClanName.addFocusListener(this);
 
-        gbc.gridx = 0;
         gbc.gridy++;
-        add(createLabel(resourceMap, "lblModel", "BasicInfoView.txtModel.text",
-              "BasicInfoView.txtModel.tooltip"), gbc);
-        gbc.gridx = 1;
-        txtModel.setToolTipText(resourceMap.getString("BasicInfoView.txtModel.tooltip"));
-        modelPanel.add(txtModel);
-        lblNonCanonSource.setText(resourceMap.getString("BasicInfoView.noncanon.text"));
-        lblNonCanonSource.setForeground(Color.YELLOW);
-        add(modelPanel, gbc);
-        txtModel.addFocusListener(this);
+        gbc.weightx = 0;
+        add(createLabel(
+              I18N,
+              "lblModel",
+              "BasicInfoView.txtModel.text",
+              "BasicInfoView.txtModel.tooltip"
+        ), gbc);
+        gbc.weightx = 1;
 
-        gbc.gridx = 0;
+        JPanel modelPanel = new JPanel(new GridBagLayout());
+        GridBagConstraints modelGbc = new GridBagConstraints();
+        modelGbc.fill = GridBagConstraints.HORIZONTAL;
+        modelGbc.anchor = GridBagConstraints.EAST;
+        modelGbc.insets = STANDARD_INSETS;
+
+        modelGbc.gridy = 0;
+        modelGbc.weightx = 1;
+        txtModel.setToolTipText(I18N.getString("BasicInfoView.txtModel.tooltip"));
+        modelPanel.add(txtModel, modelGbc);
+        txtModel.addFocusListener(this);
+        modelGbc.weightx = 0;
+        lblNonCanonSource.setForeground(Color.YELLOW);
+        modelPanel.add(lblNonCanonSource, modelGbc);
+
+        add(modelPanel, gbc);
+
         gbc.gridy++;
-        lblMul2Id.setText(resourceMap.getString("BasicInfoView.txtMul2Id.text"));
+        gbc.weightx = 0;
         add(lblMul2Id, gbc);
-        gbc.gridx = 1;
-        txtMul2Id.setToolTipText(resourceMap.getString("BasicInfoView.txtMul2Id.tooltip"));
-        txtMul2Id.addFocusListener(this);
-        browseMul.setToolTipText(resourceMap.getString("BasicInfoView.browseMul.tooltip"));
+        lblMul2Id.addFocusListener(this);
+        gbc.weightx = 1;
+
+        JPanel mulPanel = new JPanel(new GridBagLayout());
+        GridBagConstraints mulGbc = new GridBagConstraints();
+        mulGbc.fill = GridBagConstraints.HORIZONTAL;
+        mulGbc.anchor = GridBagConstraints.EAST;
+        mulGbc.insets = STANDARD_INSETS;
+
+        mulGbc.gridy = 0;
+        mulGbc.weightx = 1;
+        mulPanel.add(txtMul2Id, mulGbc);
+        mulGbc.weightx = 0;
+        browseMul.setToolTipText(I18N.getString("BasicInfoView.browseMul.tooltip"));
+        mulPanel.add(browseMul, mulGbc);
         browseMul.addActionListener(e -> UIUtil.showMUL(txtMul2Id.getText().trim(), this));
-        var mulPanel = Box.createHorizontalBox();
-        mulPanel.add(txtMul2Id);
-        mulPanel.add(browseMul);
+
         add(mulPanel, gbc);
 
-        gbc.gridx = 0;
         gbc.gridy++;
-        add(createLabel(resourceMap, "lblYear", "BasicInfoView.txtYear.text",
-              "BasicInfoView.txtYear.tooltip"), gbc);
-        gbc.gridx = 1;
-        txtYear.setToolTipText(resourceMap.getString("BasicInfoView.txtYear.tooltip"));
+        gbc.weightx = 0;
+        add(createLabel(
+              I18N,
+              "lblYear",
+              "BasicInfoView.txtYear.text",
+              "BasicInfoView.txtYear.tooltip"
+        ), gbc);
+        gbc.weightx = 1;
+
+        JPanel yearPanel = new JPanel(new GridBagLayout());
+        GridBagConstraints yearGbc = new GridBagConstraints();
+        yearGbc.fill = GridBagConstraints.HORIZONTAL;
+        yearGbc.anchor = GridBagConstraints.EAST;
+        yearGbc.insets = STANDARD_INSETS;
+
+        yearGbc.gridy = 0;
+        yearGbc.weightx = 1;
+        txtYear.setToolTipText(I18N.getString("BasicInfoView.txtYear.tooltip"));
         txtYear.setMaximum(9999);
+        yearPanel.add(txtYear, yearGbc);
         txtYear.addFocusListener(this);
-        lblBuildYear.setText(resourceMap.getString("BasicInfoView.txtBuildYear.text"));
-        txtBuildYear.setToolTipText(resourceMap.getString("BasicInfoView.txtBuildYear.tooltip"));
+        yearGbc.weightx = 0;
+        yearPanel.add(lblBuildYear, yearGbc);
+        yearGbc.weightx = 1;
+        txtBuildYear.setToolTipText(I18N.getString("BasicInfoView.txtBuildYear.tooltip"));
         txtBuildYear.setMaximum(9999);
         txtBuildYear.setMinimum(0);
+        yearPanel.add(txtBuildYear, yearGbc);
         txtBuildYear.addFocusListener(this);
-        var yearPanel = Box.createHorizontalBox();
-        yearPanel.add(txtYear);
-        yearPanel.add(lblBuildYear);
-        yearPanel.add(txtBuildYear);
+
         add(yearPanel, gbc);
 
-        gbc.gridx = 0;
         gbc.gridy++;
-        lblFaction.setText(resourceMap.getString("BasicInfoView.cbFaction.text"));
+        gbc.weightx = 0;
         add(lblFaction, gbc);
-        gbc.gridx = 1;
-        cbFaction.setToolTipText(resourceMap.getString("BasicInfoView.cbFaction.tooltip"));
+        gbc.weightx = 1;
+        cbFaction.setToolTipText(I18N.getString("BasicInfoView.cbFaction.tooltip"));
         add(cbFaction, gbc);
         cbFaction.addActionListener(this);
         cbFaction.setPrototypeDisplayValue(Faction.NONE);
 
-        gbc.gridx = 0;
         gbc.gridy++;
-        add(createLabel(resourceMap, "lblSource", "BasicInfoView.txtSource.text",
-              "BasicInfoView.txtSource.tooltip"), gbc);
-        gbc.gridx = 1;
-        var sourcePanel = Box.createHorizontalBox();
-        sourcePanel.add(txtSource);
-        var clearSourceButton = new JButton(new DeleteIcon());
-        clearSourceButton.setToolTipText(resourceMap.getString("BasicInfoView.deleteSource.tooltip"));
-        clearSourceButton.addActionListener(e -> setSource(""));
-        sourcePanel.add(clearSourceButton);
-        var editSourceButton = new JButton(new BooksIcon());
-        sourcePanel.add(editSourceButton);
-        editSourceButton.setToolTipText(resourceMap.getString("BasicInfoView.configSource.tooltip"));
-        sourceMulLinkButton.setToolTipText(resourceMap.getString("BasicInfoView.browseSourcebook.tooltip"));
-        sourceMulLinkButton.addActionListener(event -> openSourcebookPage(sourceAbbreviation));
-        sourcePanel.add(sourceMulLinkButton);
-        add(sourcePanel, gbc);
+        gbc.weightx = 0;
+        add(createLabel(
+              I18N,
+              "lblSource",
+              "BasicInfoView.txtSource.text",
+              "BasicInfoView.txtSource.tooltip"
+        ), gbc);
+        gbc.weightx = 1;
+
+        JPanel sourcePanel = new JPanel(new GridBagLayout());
+        GridBagConstraints sourceGbc = new GridBagConstraints();
+        sourceGbc.fill = GridBagConstraints.HORIZONTAL;
+        sourceGbc.anchor = GridBagConstraints.EAST;
+        sourceGbc.insets = STANDARD_INSETS;
+
+        sourceGbc.gridy = 0;
+        sourceGbc.weightx = 1;
         txtSource.setEditable(false);
-        txtSource.setToolTipText(resourceMap.getString("BasicInfoView.txtSource.tooltip"));
+        txtSource.setToolTipText(I18N.getString("BasicInfoView.txtSource.tooltip"));
+        sourcePanel.add(txtSource, sourceGbc);
+        sourceGbc.weightx = 0;
+        var clearSourceButton = new JButton(new DeleteIcon());
+        clearSourceButton.setToolTipText(I18N.getString("BasicInfoView.deleteSource.tooltip"));
+        clearSourceButton.addActionListener(e -> setSource(""));
+        sourcePanel.add(clearSourceButton, sourceGbc);
+        var editSourceButton = new JButton(new BooksIcon());
+        sourcePanel.add(editSourceButton, sourceGbc);
+        editSourceButton.setToolTipText(I18N.getString("BasicInfoView.configSource.tooltip"));
+        sourceMulLinkButton.setToolTipText(I18N.getString("BasicInfoView.browseSourcebook.tooltip"));
+        sourceMulLinkButton.addActionListener(event -> openSourcebookPage(sourceAbbreviation));
+        sourcePanel.add(sourceMulLinkButton, sourceGbc);
         editSourceButton.addActionListener(e -> {
             String result = SourceChooserDialog.showMultiChoiceDialog(getRootPane(), true, sourceAbbreviation);
             if (result != null) {
@@ -273,26 +330,40 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
             }
         });
 
-        gbc.gridx = 0;
+        add(sourcePanel, gbc);
+
         gbc.gridy++;
-        add(createLabel(resourceMap, "lblPublished", "BasicInfoView.txtPublished.text",
-              "BasicInfoView.txtPublished.tooltip"), gbc);
-        gbc.gridx = 1;
-        var publishedPanel = Box.createHorizontalBox();
-        publishedPanel.add(txtPublished);
-        var clearPublishedButton = new JButton(new DeleteIcon());
-        clearPublishedButton.setToolTipText(resourceMap.getString("BasicInfoView.deletePublished.tooltip"));
-        clearPublishedButton.addActionListener(e -> setPublished(""));
-        publishedPanel.add(clearPublishedButton);
-        var editPublishedButton = new JButton(new BooksIcon());
-        publishedPanel.add(editPublishedButton);
-        editPublishedButton.setToolTipText(resourceMap.getString("BasicInfoView.configPublished.tooltip"));
-        publishedMulLinkButton.setToolTipText(resourceMap.getString("BasicInfoView.browseSourcebook.tooltip"));
-        publishedMulLinkButton.addActionListener(event -> openSourcebookPage(publishedAbbreviation));
-        publishedPanel.add(publishedMulLinkButton);
-        add(publishedPanel, gbc);
+        gbc.weightx = 0;
+        add(createLabel(
+              I18N,
+              "lblPublished",
+              "BasicInfoView.txtPublished.text",
+              "BasicInfoView.txtPublished.tooltip"
+        ), gbc);
+        gbc.weightx = 1;
+
+        JPanel publishedPanel = new JPanel(new GridBagLayout());
+        GridBagConstraints publishedGbc = new GridBagConstraints();
+        publishedGbc.fill = GridBagConstraints.HORIZONTAL;
+        publishedGbc.anchor = GridBagConstraints.EAST;
+        publishedGbc.insets = STANDARD_INSETS;
+
+        publishedGbc.gridy = 0;
+        publishedGbc.weightx = 1;
         txtPublished.setEditable(false);
-        txtPublished.setToolTipText(resourceMap.getString("BasicInfoView.txtPublished.tooltip"));
+        txtPublished.setToolTipText(I18N.getString("BasicInfoView.txtPublished.tooltip"));
+        publishedPanel.add(txtPublished, publishedGbc);
+        publishedGbc.weightx = 0;
+        var clearPublishedButton = new JButton(new DeleteIcon());
+        clearPublishedButton.setToolTipText(I18N.getString("BasicInfoView.deletePublished.tooltip"));
+        clearPublishedButton.addActionListener(e -> setPublished(""));
+        publishedPanel.add(clearPublishedButton, publishedGbc);
+        var editPublishedButton = new JButton(new BooksIcon());
+        publishedPanel.add(editPublishedButton, publishedGbc);
+        editPublishedButton.setToolTipText(I18N.getString("BasicInfoView.configPublished.tooltip"));
+        publishedMulLinkButton.setToolTipText(I18N.getString("BasicInfoView.browseSourcebook.tooltip"));
+        publishedMulLinkButton.addActionListener(event -> openSourcebookPage(publishedAbbreviation));
+        publishedPanel.add(publishedMulLinkButton, publishedGbc);
         editPublishedButton.addActionListener(e -> {
             String result = SourceChooserDialog.showMultiChoiceDialog(getRootPane(), true, publishedAbbreviation);
             if (result != null) {
@@ -300,42 +371,60 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
             }
         });
 
-        gbc.gridx = 0;
+        add(publishedPanel, gbc);
+
         gbc.gridy++;
-        add(createLabel(resourceMap, "lblTechBase", "BasicInfoView.cbTechBase.text",
-              "BasicInfoView.cbTechBase.tooltip"), gbc);
-        gbc.gridx = 1;
-        cbTechBase.setToolTipText(resourceMap.getString("BasicInfoView.cbTechBase.tooltip"));
+        gbc.weightx = 0;
+        add(createLabel(
+              I18N,
+              "lblTechBase",
+              "BasicInfoView.cbTechBase.text",
+              "BasicInfoView.cbTechBase.tooltip"
+        ), gbc);
+        gbc.weightx = 1;
+        cbTechBase.setToolTipText(I18N.getString("BasicInfoView.cbTechBase.tooltip"));
         add(cbTechBase, gbc);
         cbTechBase.addActionListener(this);
         cbTechBase.setPrototypeDisplayValue(0);
 
-        gbc.gridx = 0;
         gbc.gridy++;
-        add(createLabel(resourceMap, "lblTechLevel", "BasicInfoView.cbTechLevel.text",
-              "BasicInfoView.cbTechLevel.tooltip"), gbc);
-        gbc.gridx = 1;
-        cbTechLevel.setToolTipText(resourceMap.getString("BasicInfoView.cbTechLevel.tooltip"));
+        gbc.weightx = 0;
+        add(createLabel(
+              I18N,
+              "lblTechLevel",
+              "BasicInfoView.cbTechLevel.text",
+              "BasicInfoView.cbTechLevel.tooltip"
+        ), gbc);
+        gbc.weightx = 1;
+        cbTechLevel.setToolTipText(I18N.getString("BasicInfoView.cbTechLevel.tooltip"));
         add(cbTechLevel, gbc);
         cbTechLevel.addActionListener(this);
         cbTechLevel.setPrototypeDisplayValue(CB_SIZE_VALUE);
         refreshTechBase();
 
-        gbc.gridx = 0;
         gbc.gridy++;
-        add(createLabel(resourceMap, "lblManualBV", "BasicInfoView.txtManualBV.text",
-              "BasicInfoView.txtManualBV.tooltip"), gbc);
-        gbc.gridx = 1;
-        txtManualBV.setToolTipText(resourceMap.getString("BasicInfoView.txtManualBV.tooltip"));
+        gbc.weightx = 0;
+        add(createLabel(
+              I18N,
+              "lblManualBV",
+              "BasicInfoView.txtManualBV.text",
+              "BasicInfoView.txtManualBV.tooltip"
+        ), gbc);
+        gbc.weightx = 1;
+        txtManualBV.setToolTipText(I18N.getString("BasicInfoView.txtManualBV.tooltip"));
         add(txtManualBV, gbc);
         txtManualBV.addFocusListener(this);
 
-        gbc.gridx = 0;
         gbc.gridy++;
-        add(createLabel(resourceMap, "lblRole", "BasicInfoView.txtRole.text",
-              "BasicInfoView.txtRole.tooltip"), gbc);
-        gbc.gridx = 1;
-        cbRole.setToolTipText(resourceMap.getString("BasicInfoView.txtRole.tooltip"));
+        gbc.weightx = 0;
+        add(createLabel(
+              I18N,
+              "lblRole",
+              "BasicInfoView.txtRole.text",
+              "BasicInfoView.txtRole.tooltip"
+        ), gbc);
+        gbc.weightx = 1;
+        cbRole.setToolTipText(I18N.getString("BasicInfoView.txtRole.tooltip"));
         add(cbRole, gbc);
         cbRole.addActionListener(this);
         cbRole.setPrototypeDisplayValue(UnitRole.ATTACK_FIGHTER);
@@ -357,8 +446,7 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
 
         gbc.gridx = 1;
         gbc.gridy++;
-        chkBattlefieldSupportAsset.setToolTipText(
-              resourceMap.getString("BasicInfoView.battlefieldSupportAsset.tooltip"));
+        chkBattlefieldSupportAsset.setToolTipText(I18N.getString("BasicInfoView.battlefieldSupportAsset.tooltip"));
         add(chkBattlefieldSupportAsset, gbc);
         chkBattlefieldSupportAsset.addActionListener(this);
         // Hidden by default; only eligible unit editors show it via showBattlefieldSupportAssetControl(true).
@@ -591,7 +679,7 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
         List<String> sources = SourceBooks.splitSourceList(sourceList);
         if (sources.isEmpty()) {
             textField.setText("");
-            textField.setToolTipText(resourceMap.getString(defaultTooltipKey));
+            textField.setToolTipText(I18N.getString(defaultTooltipKey));
             mulLinkButton.setEnabled(false);
             return;
         }
@@ -613,7 +701,7 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
         }
         textField.setText(String.join(", ", displaySources));
         if (sourceTooltips.isEmpty()) {
-            textField.setToolTipText(resourceMap.getString(defaultTooltipKey));
+            textField.setToolTipText(I18N.getString(defaultTooltipKey));
         } else {
             textField.setToolTipText("<html>%s</html>".formatted(String.join("<hr>", sourceTooltips)));
         }
@@ -622,15 +710,7 @@ public class BasicInfoView extends BuildView implements ITechManager, ActionList
 
     private void updateNonCanonSourceLabel() {
         boolean showNonCanonSource = Entity.isNonCanonBySource(sourceAbbreviation, publishedAbbreviation);
-        if (showNonCanonSource && (lblNonCanonSource.getParent() == null)) {
-            modelPanel.add(nonCanonSourceGap);
-            modelPanel.add(lblNonCanonSource);
-        } else if (!showNonCanonSource && (lblNonCanonSource.getParent() == modelPanel)) {
-            modelPanel.remove(lblNonCanonSource);
-            modelPanel.remove(nonCanonSourceGap);
-        }
-        modelPanel.revalidate();
-        modelPanel.repaint();
+        lblNonCanonSource.setVisible(showNonCanonSource);
     }
 
     /**

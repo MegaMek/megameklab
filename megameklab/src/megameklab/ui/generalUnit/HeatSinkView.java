@@ -45,7 +45,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JSpinner;
-import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
@@ -82,7 +81,7 @@ public class HeatSinkView extends BuildView implements ActionListener, ChangeLis
         listeners.remove(l);
     }
 
-    public static final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
+    private static final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
 
     public static final int TYPE_SINGLE = 0;
     public static final int TYPE_DOUBLE_IS = 1;
@@ -107,30 +106,43 @@ public class HeatSinkView extends BuildView implements ActionListener, ChangeLis
 
     private final CustomComboBox<Integer> cbHSType = new CustomComboBox<>(this::getDisplayName);
     private final JSpinner spnCount = new JSpinner();
-    private final JLabel lblBaseCount =
-          createLabel("omniBaseHS",
-                I18N.getString("HeatSinkView.spnBaseCount.text"),
-                I18N.getString("HeatSinkView.spnBaseCount.tooltip"));
+    private final JLabel lblBaseCount = createLabel(
+          I18N,
+          "lblBaseCount",
+          "HeatSinkView.lblBaseCount.text",
+          "HeatSinkView.lblBaseCount.tooltip"
+    );
     private final JSpinner spnBaseCount = new JSpinner();
-    private final JLabel lblPrototypeCount =
-          createLabel("P-DoubleCount",
-                I18N.getString("HeatSinkView.spnPrototypeCount.text"),
-                I18N.getString("HeatSinkView.spnPrototypeCount.tooltip"));
+    private final JLabel lblPrototypeCount = createLabel(
+          I18N,
+          "lblPrototypeCount",
+          "HeatSinkView.lblPrototypeCount.text",
+          "HeatSinkView.lblPrototypeCount.tooltip"
+    );
     private final JSpinner spnPrototypeCount = new JSpinner();
+    private final JLabel emptyPrototypeInfo = new JLabel();
     private final JLabel protoInfo = new SmallFontHelpTextLabel(SwingConstants.CENTER);
-    private final JLabel lblCritFreeText = createLabel("critFree",
-          I18N.getString("HeatSinkView.lblCritFree.text"),
-          I18N.getString("HeatSinkView.lblCritFree.tooltip"));
-    private final DisplayTextField lblCritFreeCount = new DisplayTextField();
-
-    private final DisplayTextField lblWeightFreeCount = new DisplayTextField();
-    private final DisplayTextField lblTotalDissipationCount = new DisplayTextField();
-    private final DisplayTextField lblMaxHeatCount = new DisplayTextField();
+    private final JLabel lblCritFree = createLabel(
+          I18N,
+          "lblCritFree",
+          "HeatSinkView.lblCritFree.text",
+         "HeatSinkView.lblCritFree.tooltip"
+    );
+    private final DisplayTextField txtCritFree = new DisplayTextField();
+    private final JLabel lblWeightFree = createLabel(
+          I18N,
+          "lblWeightFree",
+          "HeatSinkView.lblWeightFree.text",
+          "HeatSinkView.lblWeightFree.tooltip"
+    );
+    private final DisplayTextField txtWeightFree = new DisplayTextField();
+    private final DisplayTextField txtTotalDissipation = new DisplayTextField();
+    private final DisplayTextField txtMaxHeat = new DisplayTextField();
     private final JCheckBox chkRiscHeatSinkKit = new JCheckBox(I18N.getString("HeatSinkView.lblRiscHeatSinkKit.text")){
         @Override
         public Dimension getPreferredSize() {
             // make the height align with the other text fields
-            return new Dimension(super.getPreferredSize().width, lblTotalDissipationCount.getPreferredSize().height);
+            return new Dimension(super.getPreferredSize().width, txtTotalDissipation.getPreferredSize().height);
         }
     };
 
@@ -154,67 +166,48 @@ public class HeatSinkView extends BuildView implements ActionListener, ChangeLis
 
         cbHSType.setPrototypeDisplayValue(TYPE_PROTOTYPE);
         spnCount.setModel(countModel);
-        lblCritFreeCount.setHorizontalAlignment(JTextField.RIGHT);
+        txtCritFree.setHorizontalAlignment(SwingConstants.RIGHT);
         spnBaseCount.setModel(baseCountModel);
         spnPrototypeCount.setModel(prototypeCountModel);
-        lblWeightFreeCount.setHorizontalAlignment(JTextField.RIGHT);
-        lblWeightFreeCount.setToolTipText(I18N.getString("HeatSinkView.lblWeightFree.tooltip"));
-        lblTotalDissipationCount.setHorizontalAlignment(JTextField.RIGHT);
-        lblMaxHeatCount.setHorizontalAlignment(JTextField.RIGHT);
-        chkRiscHeatSinkKit.setVisible(false);
+        txtWeightFree.setHorizontalAlignment(SwingConstants.RIGHT);
+        txtWeightFree.setToolTipText(I18N.getString("HeatSinkView.lblWeightFree.tooltip"));
+        txtTotalDissipation.setHorizontalAlignment(SwingConstants.RIGHT);
+        txtMaxHeat.setHorizontalAlignment(SwingConstants.RIGHT);
+        chkRiscHeatSinkKit.setEnabled(false);
         chkRiscHeatSinkKit.addActionListener(this);
-        JLabel weightFreeLabel = createLabel("weightFree",
-              I18N.getString("HeatSinkView.lblWeightFree.text"),
-              I18N.getString("HeatSinkView.lblWeightFree.tooltip"));
-        spnPrototypeCount.setToolTipText(I18N.getString("HeatSinkView.spnPrototypeCount.tooltip"));
+        spnPrototypeCount.setToolTipText(I18N.getString("HeatSinkView.lblPrototypeCount.tooltip"));
         chkRiscHeatSinkKit.setToolTipText(I18N.getString("HeatSinkView.lblRiscHeatSinkKit.tooltip"));
-        lblCritFreeCount.setToolTipText(I18N.getString("HeatSinkView.lblCritFree.tooltip"));
-        spnBaseCount.setToolTipText(I18N.getString("HeatSinkView.spnBaseCount.tooltip"));
+        txtCritFree.setToolTipText(I18N.getString("HeatSinkView.lblCritFree.tooltip"));
+        spnBaseCount.setToolTipText(I18N.getString("HeatSinkView.lblBaseCount.tooltip"));
 
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
         gbc.insets = STANDARD_INSETS;
 
-        gbc.gridy = 0;
+        gbc.gridx = 0;
         add(new JLabel(I18N.getString("HeatSinkView.cbHSType.text"), SwingConstants.RIGHT), gbc);
-        add(cbHSType, gbc);
-
-        gbc.gridy++;
         add(new JLabel(I18N.getString("HeatSinkView.spnCount.text"), SwingConstants.RIGHT), gbc);
-        add(spnCount, gbc);
-
-        gbc.gridy++;
-        add(lblCritFreeText, gbc);
-        add(lblCritFreeCount, gbc);
-
-        gbc.gridy++;
+        add(lblCritFree, gbc);
         add(lblBaseCount, gbc);
-        add(spnBaseCount, gbc);
-
-        gbc.gridy++;
         add(lblPrototypeCount, gbc);
-        add(spnPrototypeCount, gbc);
-
-        gbc.gridy++;
-        add(new JLabel(), gbc);
-        add(protoInfo, gbc);
-
-        gbc.gridy++;
-        add(weightFreeLabel, gbc);
-        add(lblWeightFreeCount, gbc);
-
-        gbc.gridy++;
+        add(emptyPrototypeInfo, gbc);
+        add(lblWeightFree, gbc);
         add(new JLabel(I18N.getString("HeatSinkView.lblTotalDissipation.text"), SwingConstants.RIGHT), gbc);
-        add(lblTotalDissipationCount, gbc);
-
-        gbc.gridy++;
         add(new JLabel(I18N.getString("HeatSinkView.lblMaxHeat.text"), SwingConstants.RIGHT), gbc);
-        add(lblMaxHeatCount, gbc);
 
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        gbc.fill = GridBagConstraints.NONE;
+        gbc.gridx++;
+        gbc.weightx = 1;
+        add(cbHSType, gbc);
+        add(spnCount, gbc);
+        add(txtCritFree, gbc);
+        add(spnBaseCount, gbc);
+        add(spnPrototypeCount, gbc);
+        add(protoInfo, gbc);
+        add(txtWeightFree, gbc);
+        add(txtTotalDissipation, gbc);
+        add(txtMaxHeat, gbc);
         add(chkRiscHeatSinkKit, gbc);
 
         spnCount.addChangeListener(this);
@@ -228,7 +221,7 @@ public class HeatSinkView extends BuildView implements ActionListener, ChangeLis
     }
 
     private void showRiscKit(boolean show) {
-        chkRiscHeatSinkKit.setVisible(show);
+        chkRiscHeatSinkKit.setEnabled(show);
         if (!show) {
             chkRiscHeatSinkKit.setSelected(false);
         }
@@ -247,7 +240,7 @@ public class HeatSinkView extends BuildView implements ActionListener, ChangeLis
         }
         if (hs.isPresent()) {
             if (hs.get().is(EquipmentTypeLookup.COMPACT_HS_2)) {
-                // 2 CHS packed in 1 slot is its own MiscType but doesnt find the right combobox entry; must translate it manually
+                // 2 CHS packed in 1 slot is its own MiscType but doesn't find the right combobox entry; must translate it manually
                 hs = Optional.of((MiscType) EquipmentType.get(EquipmentTypeLookup.COMPACT_HS_1));
             }
             cbHSType.removeActionListener(this);
@@ -274,15 +267,16 @@ public class HeatSinkView extends BuildView implements ActionListener, ChangeLis
         spnPrototypeCount.setValue(totalSinks - mek.heatSinks(false));
         prototypeCountModel.setMaximum(totalSinks);
         prototypeCountModel.setMinimum(hasPrototypeDoubles ? 1 : 0);
+        emptyPrototypeInfo.setVisible(hasPrototypeDoubles);
         protoInfo.setVisible(hasPrototypeDoubles);
         protoInfo.setText(MessageFormat.format(I18N.getString("HeatSinkView.spnPrototypeCount.info"),
               mek.heatSinks(false)));
 
         spnPrototypeCount.addChangeListener(this);
-        lblCritFreeCount.setText(String.valueOf(UnitUtil.getCriticalFreeHeatSinks(mek, isCompact)));
-        lblWeightFreeCount.setText(String.valueOf(mek.getEngine().getWeightFreeEngineHeatSinks()));
-        lblTotalDissipationCount.setText(String.valueOf(mek.getHeatCapacity(true, false)));
-        lblMaxHeatCount.setText(String.valueOf(UnitUtil.getTotalHeatGeneration(mek)));
+        txtCritFree.setText(String.valueOf(UnitUtil.getCriticalFreeHeatSinks(mek, isCompact)));
+        txtWeightFree.setText(String.valueOf(mek.getEngine().getWeightFreeEngineHeatSinks()));
+        txtTotalDissipation.setText(String.valueOf(mek.getHeatCapacity(true, false)));
+        txtMaxHeat.setText(String.valueOf(UnitUtil.getTotalHeatGeneration(mek)));
 
         showRiscKit(techManager.isLegal(Mek.getRiscHeatSinkOverrideKitAdvancement()));
         if (mek.hasRiscHeatSinkOverrideKit()) {
@@ -315,16 +309,17 @@ public class HeatSinkView extends BuildView implements ActionListener, ChangeLis
         baseCountModel.setMaximum(aero.getHeatSinks());
         baseCountModel.setValue(Math.max(0, aero.getHeatSinks() - aero.getPodHeatSinks()));
         spnBaseCount.addChangeListener(this);
-        lblWeightFreeCount.setText(String.valueOf(TestAero.weightFreeHeatSinks(aero)));
-        lblTotalDissipationCount.setText(String.valueOf(aero.getHeatCapacity(false)));
-        lblMaxHeatCount.setText(String.valueOf(UnitUtil.getTotalHeatGeneration(aero)));
+        txtWeightFree.setText(String.valueOf(TestAero.weightFreeHeatSinks(aero)));
+        txtTotalDissipation.setText(String.valueOf(aero.getHeatCapacity(false)));
+        txtMaxHeat.setText(String.valueOf(UnitUtil.getTotalHeatGeneration(aero)));
         lblBaseCount.setVisible(aero.isOmni());
         spnBaseCount.setVisible(aero.isOmni());
         lblPrototypeCount.setVisible(false);
         spnPrototypeCount.setVisible(false);
+        emptyPrototypeInfo.setVisible(false);
         protoInfo.setVisible(false);
-        lblCritFreeText.setVisible(false);
-        lblCritFreeCount.setVisible(false);
+        lblCritFree.setVisible(false);
+        txtCritFree.setVisible(false);
 
         showRiscKit(false);
     }
@@ -407,7 +402,7 @@ public class HeatSinkView extends BuildView implements ActionListener, ChangeLis
             reportChange();
         } else if (e.getSource() == spnBaseCount) {
             listeners.forEach(l -> l.heatSinkBaseCountChanged(getBaseCount()));
-            lblCritFreeCount.setText(String.valueOf(getBaseCount()));
+            txtCritFree.setText(String.valueOf(getBaseCount()));
         } else if (e.getSource() == spnPrototypeCount) {
             listeners.forEach(l -> l.redistributePrototypeHS(getPrototypeCount()));
         }

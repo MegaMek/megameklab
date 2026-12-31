@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2017-2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2017-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -40,12 +40,16 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JSpinner;
+import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import jakarta.annotation.Nullable;
+import megamek.client.ui.util.DisplayTextField;
 import megamek.common.battleArmor.BattleArmor;
 import megamek.common.equipment.ArmorType;
 import megamek.common.equipment.EquipmentType;
@@ -75,12 +79,21 @@ public class BAProtoArmorView extends BuildView implements ActionListener, Chang
         listeners.remove(l);
     }
 
+    private static final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
+
     private final static String CMD_MAXIMIZE = "MAXIMIZE";
     private final static String CMD_REMAINING = "REMAINING";
 
     private final TechComboBox<ArmorType> cbArmorType = new TechComboBox<>(EquipmentType::getName);
     private final SpinnerNumberModel spnArmorPointsModel = new SpinnerNumberModel(0, 0, null, 1);
     private final JSpinner spnArmorPoints = new JSpinner(spnArmorPointsModel);
+    private final JTextField txtPointsPerTon = new DisplayTextField();
+    private final JLabel lblPointsPerTon = createLabel(
+          I18N,
+          "lblPointsPerTon",
+          "ArmorView.lblPointsPerTon.text",
+          "ArmorView.lblPointsPerTon.tooltip"
+    );
     private final JButton btnMaximize = new JButton();
     private final JButton btnUseRemaining = new JButton();
 
@@ -93,48 +106,48 @@ public class BAProtoArmorView extends BuildView implements ActionListener, Chang
     }
 
     private void initUI() {
-        ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
+        ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
 
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
+
         gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblArmorType", "ArmorView.cbArmorType.text",
-              "ArmorView.cbArmorType.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 0;
-        gbc.gridwidth = 2;
-        cbArmorType.setToolTipText(resourceMap.getString("ArmorView.cbArmorType.tooltip"));
+        add(createLabel(
+              I18N,
+              "lblArmorType",
+              "ArmorView.cbArmorType.text",
+              "ArmorView.cbArmorType.tooltip"
+        ), gbc);
+        add(lblPointsPerTon, gbc);
+        add(createLabel(
+              I18N,
+              "lblArmorPoints",
+              "ArmorView.spnFactor.text",
+              "ArmorView.spnFactor.tooltip"
+        ), gbc);
+
+        gbc.gridx++;
+        gbc.weightx = 1;
+        cbArmorType.setToolTipText(I18N.getString("ArmorView.cbArmorType.tooltip"));
         add(cbArmorType, gbc);
         cbArmorType.addActionListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblArmorPoints", "ArmorView.spnArmorPoints.text",
-              "ArmorView.spnArmorPoints.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 1;
-        spnArmorPoints.setToolTipText(resourceMap.getString("ArmorView.spnArmorPoints.tooltip"));
+        txtPointsPerTon.setToolTipText(I18N.getString("ArmorView.lblPointsPerTon.tooltip"));
+        txtPointsPerTon.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtPointsPerTon, gbc);
+        spnArmorPoints.setToolTipText(I18N.getString("ArmorView.spnFactor.tooltip"));
         add(spnArmorPoints, gbc);
         spnArmorPoints.addChangeListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy = 2;
-        gbc.gridwidth = 3;
-        btnMaximize.setText(resourceMap.getString("ArmorView.btnMaximize.text"));
+        btnMaximize.setText(I18N.getString("ArmorView.btnMaximize.text"));
         btnMaximize.setActionCommand(CMD_MAXIMIZE);
-        btnMaximize.setToolTipText(resourceMap.getString("ArmorView.btnMaximize.tooltip"));
+        btnMaximize.setToolTipText(I18N.getString("ArmorView.btnMaximize.tooltip"));
         add(btnMaximize, gbc);
         btnMaximize.addActionListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy = 3;
-        gbc.gridwidth = 3;
-        btnUseRemaining.setText(resourceMap.getString("ArmorView.btnRemaining.text"));
+        btnUseRemaining.setText(I18N.getString("ArmorView.btnRemaining.text"));
         btnUseRemaining.setActionCommand(CMD_REMAINING);
-        btnUseRemaining.setToolTipText(resourceMap.getString("ArmorView.btnRemaining.tooltip"));
+        btnUseRemaining.setToolTipText(I18N.getString("ArmorView.btnRemaining.tooltip"));
         add(btnUseRemaining, gbc);
         btnUseRemaining.addActionListener(this);
     }
@@ -157,6 +170,10 @@ public class BAProtoArmorView extends BuildView implements ActionListener, Chang
         } else {
             spnArmorPointsModel.setValue(en.getTotalOArmor());
         }
+        lblPointsPerTon.setText(I18N.getString("ArmorView.lblKgPerPoint.text"));
+        lblPointsPerTon.setToolTipText(I18N.getString("ArmorView.lblKgPerPoint.tooltip"));
+        txtPointsPerTon.setText(String.format("%d", (int) (ArmorType.forEntity(en).getWeightPerPoint() * 1000)));
+        txtPointsPerTon.setToolTipText(I18N.getString("ArmorView.lblKgPerPoint.tooltip"));
 
         cbArmorType.addActionListener(this);
         spnArmorPoints.addChangeListener(this);

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2017-2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2017-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -38,28 +38,28 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.text.MessageFormat;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.JLabel;
-import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import megamek.client.ui.util.DisplayTextField;
 import megamek.common.interfaces.ITechManager;
+import megamek.common.ui.SmallFontHelpTextLabel;
 import megamek.common.units.ConvInfantry;
 import megamek.common.units.EntityMovementMode;
 import megamek.common.units.Infantry;
 import megamek.common.units.InfantryMount;
 import megamek.common.verifier.TestInfantry;
 import megameklab.ui.generalUnit.BuildView;
-import megameklab.ui.generalUnit.StandardBuildLabel;
 import megameklab.ui.listeners.InfantryBuildListener;
 import megameklab.ui.util.CustomComboBox;
-import megameklab.ui.util.WidthControlComponent;
 
 /**
  * Infantry structure tab panel for selecting platoon movement type and number/size of squads.
@@ -77,22 +77,32 @@ public class CIPlatoonTypeView extends BuildView implements ActionListener, Chan
         listeners.remove(l);
     }
 
-    private final ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
+    private final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
 
     private final SpinnerNumberModel spnNumSquadsModel = new SpinnerNumberModel(4, 1, null, 1);
     private final SpinnerNumberModel spnSquadSizeModel = new SpinnerNumberModel(7, 1, 10, 1);
 
     private final CustomComboBox<InfantryMotiveType> cbMotiveType = new CustomComboBox<>
-          (i -> resourceMap.getString(i.resourceId));
+          (i -> I18N.getString(i.resourceId));
 
-    private final JLabel lblNumSquads = new StandardBuildLabel(
-          resourceMap.getString("PlatoonTypeView.spnNumSquads.text"));
+    private final JLabel lblBeastMountType = createLabel(
+          I18N,
+          "lblBeastMountType",
+          "PlatoonTypeView.lblBeastMountType.text",
+          "PlatoonTypeView.lblBeastMountType.tooltip"
+    );
+    private final JLabel lblNumSquads = createLabel(
+          I18N,
+          "lblNumSquads",
+          "PlatoonTypeView.lblNumSquads.text",
+          "PlatoonTypeView.lblNumSquads.tooltip"
+    );
     private final JSpinner spnNumSquads = new JSpinner(spnNumSquadsModel);
     private final JSpinner spnSquadSize = new JSpinner(spnSquadSizeModel);
-    private final JLabel lblMaxSize = new JLabel();
-    private final JLabel lblMaxSquadSize = new JLabel();
-    private final JLabel lblBeastMountLabel = new StandardBuildLabel();
-    private final DisplayTextField lblBeastMountType = new DisplayTextField();
+    private final JLabel lblMaxSquadSize = new SmallFontHelpTextLabel(SwingConstants.CENTER);
+    private final DisplayTextField txtPlatoonSize = new DisplayTextField();
+    private final JLabel lblMaxPlatoonSize = new SmallFontHelpTextLabel(SwingConstants.CENTER);
+    private final DisplayTextField txtBeastMountType = new DisplayTextField();
 
     private final ITechManager techManager;
 
@@ -104,60 +114,65 @@ public class CIPlatoonTypeView extends BuildView implements ActionListener, Chan
         this.techManager = techManager;
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.EAST;
         gbc.insets = STANDARD_INSETS;
-        gbc.weightx = 1;
 
         // left column, labels
-        add(new StandardBuildLabel(resourceMap.getString("PlatoonTypeView.cbMotiveType.text")), gbc);
-        add(lblBeastMountLabel, gbc);
+        gbc.gridx = 0;
+        add(createLabel(
+              I18N,
+              "lblMotiveType",
+              "PlatoonTypeView.lblMotiveType.text",
+              "PlatoonTypeView.lblMotiveType.tooltip"
+        ), gbc);
+        add(lblBeastMountType, gbc);
         add(lblNumSquads, gbc);
-        add(new StandardBuildLabel(resourceMap.getString("PlatoonTypeView.spnSquadSize.text")), gbc);
+        add(createLabel(
+              I18N,
+              "lblSquadSize",
+              "PlatoonTypeView.lblSquadSize.text",
+              "PlatoonTypeView.lblSquadSize.tooltip"
+        ), gbc);
+        add(new JLabel(), gbc);
+        add(createLabel(
+              I18N,
+              "lblPlatoonSize",
+              "PlatoonTypeView.lblPlatoonSize.text",
+              "PlatoonTypeView.lblPlatoonSize.tooltip"
+        ), gbc);
+        add(new JLabel(), gbc);
 
         // right columns, values
         gbc.gridx++;
-        gbc.weightx = 0;
+        gbc.weightx = 1;
         add(cbMotiveType, gbc);
-        add(lblBeastMountType, gbc);
+        add(txtBeastMountType, gbc);
         add(spnNumSquads, gbc);
         add(spnSquadSize, gbc);
-        add(new WidthControlComponent(), gbc);
+        add(lblMaxSquadSize, gbc);
+        add(txtPlatoonSize, gbc);
+        add(lblMaxPlatoonSize, gbc);
 
-        gbc.gridx = 0;
-        gbc.gridy = 5;
-        gbc.gridwidth = 2;
-        lblMaxSize.setToolTipText(resourceMap.getString("PlatoonTypeView.lblMaxSize.tooltip"));
-        var maxSizePanel = new JPanel();
-        maxSizePanel.add(new JLabel(resourceMap.getString("PlatoonTypeView.lblMaxSize.text")));
-        maxSizePanel.add(lblMaxSize);
-        add(maxSizePanel, gbc);
-
-        gbc.gridy++;
-        var maxSquadSizePanel = new JPanel();
-        lblMaxSquadSize.setToolTipText(resourceMap.getString("PlatoonTypeView.lblMaxSquadSize.tooltip"));
-        maxSquadSizePanel.add(new JLabel(resourceMap.getString("PlatoonTypeView.lblMaxSquadSize.text")));
-        maxSquadSizePanel.add(lblMaxSquadSize);
-        add(maxSquadSizePanel, gbc);
-
-        cbMotiveType.setToolTipText(resourceMap.getString("PlatoonTypeView.cbMotiveType.tooltip"));
+        cbMotiveType.setToolTipText(I18N.getString("PlatoonTypeView.lblMotiveType.tooltip"));
         cbMotiveType.addActionListener(this);
 
-        lblBeastMountLabel.setText(resourceMap.getString("PlatoonTypeView.lblBeastMountLabel.text"));
-
-        spnNumSquads.setToolTipText(resourceMap.getString("PlatoonTypeView.spnNumSquads.tooltip"));
+        spnNumSquads.setToolTipText(I18N.getString("PlatoonTypeView.lblNumSquads.tooltip"));
         spnNumSquads.addChangeListener(this);
 
-        spnSquadSize.setToolTipText(resourceMap.getString("PlatoonTypeView.spnSquadSize.tooltip"));
+        spnSquadSize.setToolTipText(I18N.getString("PlatoonTypeView.lblSquadSize.tooltip"));
         spnSquadSize.addChangeListener(this);
 
-        lblBeastMountType.addMouseListener(new MouseAdapter() {
+        txtBeastMountType.setToolTipText(I18N.getString("PlatoonTypeView.lblBeastMountType.tooltip"));
+        txtBeastMountType.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
                 structureTab.showMountChoiceTable();
             }
         });
+
+        txtPlatoonSize.setToolTipText(I18N.getString("PlatoonTypeView.lblPlatoonSize.tooltip"));
+        txtPlatoonSize.setHorizontalAlignment(SwingConstants.RIGHT);
     }
 
     void setFromEntity(ConvInfantry inf) {
@@ -238,16 +253,23 @@ public class CIPlatoonTypeView extends BuildView implements ActionListener, Chan
         spnNumSquads.addChangeListener(this);
         spnSquadSize.addChangeListener(this);
 
-        lblMaxSize.setText(String.valueOf(maxSize));
-        lblMaxSquadSize.setText(String.valueOf(maxSquad));
+        txtPlatoonSize.setText(String.valueOf(spnNumSquadsModel.getNumber().intValue()
+              * spnSquadSizeModel.getNumber().intValue()));
+
+        lblMaxSquadSize.setText(MessageFormat.format(
+              I18N.getString("PlatoonTypeView.lblMaxSize.text"),
+              String.valueOf(maxSquad)));
+        lblMaxPlatoonSize.setText(MessageFormat.format(
+              I18N.getString("PlatoonTypeView.lblMaxSize.text"),
+              String.valueOf(maxSize)));
 
         lblBeastMountType.setEnabled(isBeastMounted());
-        lblBeastMountLabel.setEnabled(isBeastMounted());
+        txtBeastMountType.setEnabled(isBeastMounted());
+        txtBeastMountType.setText(isBeastMounted() ? mount.name() : "");
 
         lblNumSquads.setText(isBeastMounted() && !isLargeBeastMount() ?
-              resourceMap.getString("PlatoonTypeView.spnNumSquads.creatures") :
-              resourceMap.getString("PlatoonTypeView.spnNumSquads.text"));
-        lblBeastMountType.setText(isBeastMounted() ? mount.name() : "");
+              I18N.getString("PlatoonTypeView.lblNumSquads.creatures") :
+              I18N.getString("PlatoonTypeView.lblNumSquads.text"));
     }
 
     private EntityMovementMode getMovementMode() {

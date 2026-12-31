@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2019-2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2019-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -32,6 +32,8 @@
  */
 package megameklab.ui.supportVehicle;
 
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.util.ArrayList;
@@ -39,7 +41,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 
 import megamek.common.equipment.EquipmentType;
@@ -74,21 +75,29 @@ public class SVChassisModView extends BuildView implements ItemListener {
     }
 
     private void initUi() {
-        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
+
+        gbc.gridx = 0;
+        gbc.weightx = 1;
         for (TestSupportVehicle.ChassisModification mod : TestSupportVehicle.ChassisModification.values()) {
             JCheckBox cb = new JCheckBox(mod.equipment.getShortName());
             cb.setActionCommand(mod.equipment.getInternalName());
             cb.addItemListener(this);
             checkboxMap.put(mod, cb);
-            add(cb);
+            add(cb, gbc);
         }
     }
 
     public void setFromEntity(Entity en) {
         for (TestSupportVehicle.ChassisModification mod : checkboxMap.keySet()) {
             final JCheckBox cb = checkboxMap.get(mod);
+            cb.setVisible(techManager.isLegal(mod) && mod.validType(en));
+
             if (techManager.isLegal(mod) && mod.validFor(en)) {
-                cb.setVisible(true);
                 if (mod.requiredFor(en)) {
                     cb.setSelected(true);
                     cb.setEnabled(false);
@@ -97,8 +106,8 @@ public class SVChassisModView extends BuildView implements ItemListener {
                     cb.setEnabled(true);
                 }
             } else {
-                cb.setVisible(false);
                 cb.setSelected(false);
+                cb.setEnabled(false);
                 en.removeMisc(mod.equipment.getName());
             }
         }
@@ -116,12 +125,10 @@ public class SVChassisModView extends BuildView implements ItemListener {
                 checked.add(e.getKey());
             }
         }
-        // Enable/disable each checkbox based on compatibility with other selected mods. If the box
+        // Disable each checkbox based on compatibility with other selected mods. If the box
         // is already selected, remove it.
         for (Map.Entry<TestSupportVehicle.ChassisModification, JCheckBox> e : checkboxMap.entrySet()) {
-            if (checked.stream().allMatch(mod -> mod.compatibleWith(e.getKey()))) {
-                e.getValue().setEnabled(true);
-            } else {
+            if (!checked.stream().allMatch(mod -> mod.compatibleWith(e.getKey()))) {
                 if (e.getValue().isSelected()) {
                     listeners.forEach(l -> l.setChassisMod(e.getKey().equipment, false));
                 }

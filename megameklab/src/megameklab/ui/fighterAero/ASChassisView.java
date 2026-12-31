@@ -44,11 +44,12 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JSpinner;
-import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
+import megamek.client.ui.util.DisplayTextField;
 import megamek.common.equipment.Engine;
 import megamek.common.equipment.EquipmentType;
 import megamek.common.interfaces.ITechManager;
@@ -95,7 +96,7 @@ public class ASChassisView extends BuildView implements ActionListener, ChangeLi
 
     final private JSpinner spnTonnage = new JSpinner(spnTonnageModel);
     final private JCheckBox chkOmni = new JCheckBox();
-    final private JTextField txtSI = new JTextField();
+    final private DisplayTextField txtSI = new DisplayTextField();
     final private JCheckBox chkVSTOL = new JCheckBox();
     final private CustomComboBox<Integer> cbFighterType = new CustomComboBox<>(i -> fighterTypeNames[i]);
     final private TechComboBox<Engine> cbEngine = new TechComboBox<>(e -> e.getEngineName().replaceAll("^\\d+ ", ""));
@@ -114,97 +115,91 @@ public class ASChassisView extends BuildView implements ActionListener, ChangeLi
     }
 
     public void initUI() {
-        ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
+        ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
+        fighterTypeNames = I18N.getString("FighterChassisView.cbFighterType.values").split(",");
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-        fighterTypeNames = resourceMap.getString("FighterChassisView.cbFighterType.values").split(",");
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
 
-        gbc.gridx = 0;
         gbc.gridy = 0;
-        add(createLabel(resourceMap, "lblTonnage", "FighterChassisView.spnTonnage.text",
-              "FighterChassisView.spnTonnage.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 0;
-        spnTonnage.setToolTipText(resourceMap.getString("FighterChassisView.spnTonnage.tooltip"));
+        add(createLabel(
+              I18N,
+              "lblTonnage",
+              "FighterChassisView.spnTonnage.text",
+              "FighterChassisView.spnTonnage.tooltip"
+        ), gbc);
+        gbc.weightx = 1;
+        spnTonnage.setToolTipText(I18N.getString("FighterChassisView.spnTonnage.tooltip"));
         add(spnTonnage, gbc);
         spnTonnage.addChangeListener(this);
-
-        chkOmni.setText(resourceMap.getString("FighterChassisView.chkOmni.text"));
-        gbc.gridx = 2;
-        gbc.gridy = 0;
-        gbc.anchor = GridBagConstraints.EAST;
-        chkOmni.setToolTipText(resourceMap.getString("FighterChassisView.chkOmni.tooltip"));
+        gbc.weightx = 0;
+        chkOmni.setText(I18N.getString("FighterChassisView.chkOmni.text"));
+        chkOmni.setToolTipText(I18N.getString("FighterChassisView.chkOmni.tooltip"));
         add(chkOmni, gbc);
         chkOmni.addActionListener(this);
 
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        gbc.gridwidth = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        add(createLabel(resourceMap, "lblSI", "FighterChassisView.txtSI.text",
-              "FighterChassisView.txtSI.tooltip"), gbc);
-        txtSI.setToolTipText(resourceMap.getString("FighterChassisView.txtSI.tooltip"));
-        txtSI.setEditable(false);
-
-        chkVSTOL.setText(resourceMap.getString("FighterChassisView.chkVSTOL.text"));
-        chkVSTOL.setToolTipText(resourceMap.getString("FighterChassisView.chkVSTOL.tooltip"));
-        gbc.gridx = 1;
+        gbc.gridy++;
+        add(createLabel(
+              I18N,
+              "lblSI",
+              "FighterChassisView.txtSI.text",
+              "FighterChassisView.txtSI.tooltip"
+        ), gbc);
+        gbc.weightx = 1;
+        txtSI.setToolTipText(I18N.getString("FighterChassisView.txtSI.tooltip"));
+        txtSI.setHorizontalAlignment(SwingConstants.RIGHT);
         add(txtSI, gbc);
-        gbc.gridx = 2;
-        gbc.anchor = GridBagConstraints.EAST;
-        chkVSTOL.setToolTipText(resourceMap.getString("FighterChassisView.chkVSTOL.tooltip"));
+        gbc.weightx = 0;
+        chkVSTOL.setText(I18N.getString("FighterChassisView.chkVSTOL.text"));
+        chkVSTOL.setToolTipText(I18N.getString("FighterChassisView.chkVSTOL.tooltip"));
+        chkVSTOL.setToolTipText(I18N.getString("FighterChassisView.chkVSTOL.tooltip"));
         add(chkVSTOL, gbc);
         chkVSTOL.addActionListener(this);
 
         gbc.gridx = 0;
+        gbc.gridy++;
+        add(createLabel(
+              I18N,
+              "fighterType",
+              "FighterChassisView.cbFighterType.text",
+              "FighterChassisView.cbFighterType.tooltip"
+        ), gbc);
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        add(createLabel(
+              I18N,
+              "engine",
+              "FighterChassisView.cbEngine.text",
+              "FighterChassisView.cbEngine.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "cockpit",
+              "FighterChassisView.cbCockpit.text",
+              "FighterChassisView.cbCockpit.tooltip"
+        ), gbc);
+
+        gbc.gridx++;
         gbc.gridy = 2;
-        gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblFighterType", "FighterChassisView.cbFighterType.text",
-              "FighterChassisView.cbFighterType.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 2;
-        gbc.gridwidth = 3;
-        cbFighterType.setToolTipText(resourceMap.getString("FighterChassisView.cbFighterType.tooltip"));
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
+        gbc.weightx = 1;
+        cbFighterType.setToolTipText(I18N.getString("FighterChassisView.cbFighterType.tooltip"));
         add(cbFighterType, gbc);
         cbFighterType.addActionListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy = 3;
-        gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblEngine", "FighterChassisView.cbEngine.text",
-              "FighterChassisView.cbEngine.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 3;
-        gbc.gridwidth = 3;
-        cbEngine.setToolTipText(resourceMap.getString("FighterChassisView.cbEngine.tooltip"));
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        cbEngine.setToolTipText(I18N.getString("FighterChassisView.cbEngine.tooltip"));
         add(cbEngine, gbc);
         cbEngine.addActionListener(this);
-
-        btnResetChassis.setText(resourceMap.getString("FighterChassisView.btnResetChassis.text"));
-        gbc.gridx = 0;
-        gbc.gridy = 4;
-        gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblCockpit", "FighterChassisView.cbCockpit.text",
-              "FighterChassisView.cbCockpit.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 4;
-        gbc.gridwidth = 3;
-        cbCockpit.setToolTipText(resourceMap.getString("FighterChassisView.cbCockpit.tooltip"));
+        cbCockpit.setToolTipText(I18N.getString("FighterChassisView.cbCockpit.tooltip"));
         add(cbCockpit, gbc);
         cbCockpit.addActionListener(this);
-
-        chkDNICockpitMod.setText(resourceMap.getString("FighterChassisView.chkDNICockpitMod.text"));
-        gbc.gridx = 0;
-        gbc.gridy = 5;
-        gbc.gridwidth = 4;
-        chkDNICockpitMod.setToolTipText(resourceMap.getString("FighterChassisView.chkDNICockpitMod.tooltip"));
+        chkDNICockpitMod.setText(I18N.getString("FighterChassisView.chkDNICockpitMod.text"));
+        chkDNICockpitMod.setToolTipText(I18N.getString("FighterChassisView.chkDNICockpitMod.tooltip"));
         add(chkDNICockpitMod, gbc);
         chkDNICockpitMod.addActionListener(this);
-
-        gbc.gridx = 1;
-        gbc.gridy = 6;
-        gbc.gridwidth = 3;
-        btnResetChassis.setToolTipText(resourceMap.getString("FighterChassisView.btnResetChassis.tooltip"));
+        btnResetChassis.setText(I18N.getString("FighterChassisView.btnResetChassis.text"));
+        btnResetChassis.setToolTipText(I18N.getString("FighterChassisView.btnResetChassis.tooltip"));
         add(btnResetChassis, gbc);
         btnResetChassis.addActionListener(this);
     }
@@ -276,7 +271,7 @@ public class ASChassisView extends BuildView implements ActionListener, ChangeLi
         chkDNICockpitMod.removeActionListener(this);
         EquipmentType dniEquipment = EquipmentType.get("DNICockpitModification");
         boolean isLegal = (dniEquipment != null) && techManager.isLegal(dniEquipment);
-        chkDNICockpitMod.setVisible(isLegal);
+        chkDNICockpitMod.setEnabled(isLegal);
         if (!isLegal && chkDNICockpitMod.isSelected()) {
             chkDNICockpitMod.setSelected(false);
             listeners.forEach(l -> l.dniCockpitModChanged(false));

@@ -65,6 +65,7 @@ import megameklab.util.UnitUtil;
 /**
  *
  */
+@Deprecated(since = "0.51.02", forRemoval = true)
 public class SVArmorTab extends ITab implements ArmorAllocationListener {
 
     private RefreshListener refresh = null;

@@ -32,13 +32,11 @@
  */
 package megameklab.ui.largeAero;
 
-import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.List;
 import javax.swing.BorderFactory;
-import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 
@@ -74,7 +72,6 @@ import megameklab.util.UnitUtil;
  * @author Neoancient
  */
 public class WSStructureTab extends ITab implements AdvancedAeroBuildListener, ArmorAllocationListener {
-    private JPanel masterPanel;
     private BasicInfoView panInfo;
     private WSChassisView panChassis;
     private MVFArmorView panArmor;
@@ -91,14 +88,12 @@ public class WSStructureTab extends ITab implements AdvancedAeroBuildListener, A
 
     public WSStructureTab(EntitySource eSource) {
         super(eSource);
-        setLayout(new BorderLayout());
         setUpPanels();
-        this.add(masterPanel, BorderLayout.CENTER);
         refresh();
     }
 
     private void setUpPanels() {
-        masterPanel = new JPanel(new GridBagLayout());
+        setLayout(new GridBagLayout());
         panInfo = new BasicInfoView(getJumpship().getConstructionTechAdvancement());
         panChassis = new WSChassisView(panInfo);
         panArmor = new MVFArmorView(panInfo);
@@ -130,12 +125,9 @@ public class WSStructureTab extends ITab implements AdvancedAeroBuildListener, A
               new LifeBoatSummaryItem(),
               new SpecialsSummaryItem());
 
-        GridBagConstraints gbc;
-
         JPanel leftPanel = new JPanel();
         JPanel midPanel = new JPanel();
         JPanel rightPanel = new JPanel();
-
         leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
         midPanel.setLayout(new BoxLayout(midPanel, BoxLayout.Y_AXIS));
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
@@ -150,13 +142,12 @@ public class WSStructureTab extends ITab implements AdvancedAeroBuildListener, A
         midPanel.add(panFuel);
         midPanel.add(panGravityDecks);
         midPanel.add(panSummary);
-        midPanel.add(Box.createHorizontalStrut(300));
 
         rightPanel.add(panArmor);
         rightPanel.add(panArmorAllocation);
         rightPanel.add(panCrew);
 
-        gbc = new GridBagConstraints();
+        GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.fill = java.awt.GridBagConstraints.NONE;
@@ -164,11 +155,11 @@ public class WSStructureTab extends ITab implements AdvancedAeroBuildListener, A
         gbc.weighty = 1.0;
         gbc.anchor = GridBagConstraints.NORTHWEST;
         gbc.insets = new Insets(5, 5, 5, 5);
-        masterPanel.add(leftPanel, gbc);
+        add(leftPanel, gbc);
         gbc.gridx = 1;
-        masterPanel.add(midPanel, gbc);
+        add(midPanel, gbc);
         gbc.gridx = 2;
-        masterPanel.add(rightPanel, gbc);
+        add(rightPanel, gbc);
 
         panInfo.setBorder(BorderFactory.createTitledBorder("Basic Information"));
         panChassis.setBorder(BorderFactory.createTitledBorder("Chassis"));

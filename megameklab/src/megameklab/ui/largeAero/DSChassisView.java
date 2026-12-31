@@ -99,76 +99,73 @@ public class DSChassisView extends BuildView implements ActionListener, ChangeLi
     }
 
     public void initUI() {
-        ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
+        ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
+        cbBaseType.setModel(new DefaultComboBoxModel<>(I18N.getString("DropshipChassisView.cbBaseType.values")
+              .split(",")));
+        cbChassisType.setModel(new DefaultComboBoxModel<>(I18N.getString(
+              "DropshipChassisView.cbChassisType.values").split(",")));
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-        cbBaseType.setModel(new DefaultComboBoxModel<>(resourceMap.getString("DropshipChassisView.cbBaseType.values")
-              .split(",")));
-        cbChassisType.setModel(new DefaultComboBoxModel<>(resourceMap.getString(
-              "DropshipChassisView.cbChassisType.values").split(",")));
-
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        add(createLabel(resourceMap, "lblTonnage", "DropshipChassisView.spnTonnage.text",
-              "DropshipChassisView.spnTonnage.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.weightx = 1.0;
-        spnTonnage.setToolTipText(resourceMap.getString("DropshipChassisView.spnTonnage.tooltip"));
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
+
+        gbc.gridy = 0;
+        add(createLabel(
+              I18N,
+              "lblTonnage",
+              "DropshipChassisView.spnTonnage.text",
+              "DropshipChassisView.spnTonnage.tooltip"
+        ), gbc);
+        gbc.weightx = 1;
+        spnTonnage.setToolTipText(I18N.getString("DropshipChassisView.spnTonnage.tooltip"));
         add(spnTonnage, gbc);
         spnTonnage.addChangeListener(this);
-
-        chkMilitary.setText(resourceMap.getString("DropshipChassisView.chkFunction.text"));
-        gbc.gridx = 2;
-        gbc.gridy = 0;
-        gbc.fill = GridBagConstraints.NONE;
-        gbc.weightx = 0.0;
-        chkMilitary.setToolTipText(resourceMap.getString("DropshipChassisView.chkFunction.tooltip"));
+        gbc.weightx = 0;
+        chkMilitary.setText(I18N.getString("DropshipChassisView.chkFunction.text"));
+        chkMilitary.setToolTipText(I18N.getString("DropshipChassisView.chkFunction.tooltip"));
         add(chkMilitary, gbc);
         chkMilitary.addActionListener(this);
-
-        chkKFBoom.setText(resourceMap.getString("DropshipChassisView.chkKFBoom.text"));
-        gbc.gridx = 3;
-        gbc.gridy = 0;
-        chkKFBoom.setToolTipText(resourceMap.getString("DropshipChassisView.chkKFBoom.tooltip"));
+        chkKFBoom.setText(I18N.getString("DropshipChassisView.chkKFBoom.text"));
+        chkKFBoom.setToolTipText(I18N.getString("DropshipChassisView.chkKFBoom.tooltip"));
         add(chkKFBoom, gbc);
         chkKFBoom.addActionListener(this);
         chkKFBoom.setVisible(false);
 
         gbc.gridx = 0;
-        gbc.gridy = 2;
-        gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblBaseType", "DropshipChassisView.cbBaseType.text",
-              "DropshipChassisView.cbBaseType.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 2;
-        gbc.gridwidth = 3;
-        cbBaseType.setToolTipText(resourceMap.getString("DropshipChassisView.cbBaseType.tooltip"));
-        add(cbBaseType, gbc);
-        cbBaseType.addActionListener(this);
+        gbc.gridy++;
+        add(createLabel(
+              I18N,
+              "lblBaseType",
+              "DropshipChassisView.cbBaseType.text",
+              "DropshipChassisView.cbBaseType.tooltip"
+        ), gbc);
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        add(createLabel(
+              I18N,
+              "lblChassisType",
+              "DropshipChassisView.cbChassisType.text",
+              "DropshipChassisView.cbChassisType.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblSI",
+              "DropshipChassisView.spnSI.text",
+              "DropshipChassisView.spnSI.tooltip"
+        ), gbc);
 
-        gbc.gridx = 0;
-        gbc.gridy = 3;
-        gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblChassisType", "DropshipChassisView.cbChassisType.text",
-              "DropshipChassisView.cbChassisType.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 3;
-        gbc.gridwidth = 3;
-        cbChassisType.setToolTipText(resourceMap.getString("DropshipChassisView.cbChassisType.tooltip"));
+        gbc.gridx++;
+        gbc.gridy = 1;
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
+        gbc.weightx = 1;
+        cbBaseType.setToolTipText(I18N.getString("DropshipChassisView.cbBaseType.tooltip"));
+        add(cbBaseType, gbc);
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        cbBaseType.addActionListener(this);
+        cbChassisType.setToolTipText(I18N.getString("DropshipChassisView.cbChassisType.tooltip"));
         add(cbChassisType, gbc);
         cbChassisType.addActionListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy = 4;
-        gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblSI", "DropshipChassisView.spnSI.text",
-              "DropshipChassisView.spnSI.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 4;
-        gbc.gridwidth = 3;
-        spnSI.setToolTipText(resourceMap.getString("DropshipChassisView.spnSI.tooltip"));
+        spnSI.setToolTipText(I18N.getString("DropshipChassisView.spnSI.tooltip"));
         add(spnSI, gbc);
         spnSI.addChangeListener(this);
     }

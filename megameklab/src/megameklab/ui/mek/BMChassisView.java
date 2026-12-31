@@ -199,182 +199,147 @@ public class BMChassisView extends BuildView implements ActionListener, ChangeLi
     }
 
     private void initUI() {
-        ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
-        baseTypesModel = new DefaultComboBoxModel<>(resourceMap.getString("MekChassisView.baseType.values").split(","));
-        standardTypesModel = new DefaultComboBoxModel<>(resourceMap.getString("MekChassisView.motiveType.values")
+        ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
+        baseTypesModel = new DefaultComboBoxModel<>(I18N.getString("MekChassisView.baseType.values").split(","));
+        standardTypesModel = new DefaultComboBoxModel<>(I18N.getString("MekChassisView.motiveType.values")
               .split(","));
-        lamTypesModel = new DefaultComboBoxModel<>(resourceMap.getString("MekChassisView.lamType.values").split(","));
-        qvTypesModel = new DefaultComboBoxModel<>(resourceMap.getString("MekChassisView.qvType.values").split(","));
-        primitiveTypesModel = new DefaultComboBoxModel<>(resourceMap.getString("MekChassisView.primitiveType.values")
+        lamTypesModel = new DefaultComboBoxModel<>(I18N.getString("MekChassisView.lamType.values").split(","));
+        qvTypesModel = new DefaultComboBoxModel<>(I18N.getString("MekChassisView.qvType.values").split(","));
+        primitiveTypesModel = new DefaultComboBoxModel<>(I18N.getString("MekChassisView.primitiveType.values")
               .split(","));
-        primitiveMotiveTypesModel = new DefaultComboBoxModel<>(resourceMap.getString(
+        primitiveMotiveTypesModel = new DefaultComboBoxModel<>(I18N.getString(
               "MekChassisView.primitiveMotiveType.values").split(","));
-        stdMotiveTooltip = resourceMap.getString("MekChassisView.cbMotiveType.tooltip");
-        lamMotiveTooltip = resourceMap.getString("MekChassisView.cbMotiveType.LAM.tooltip");
-        qvMotiveTooltip = resourceMap.getString("MekChassisView.cbMotiveType.QuadVee.tooltip");
+        stdMotiveTooltip = I18N.getString("MekChassisView.cbMotiveType.tooltip");
+        lamMotiveTooltip = I18N.getString("MekChassisView.cbMotiveType.LAM.tooltip");
+        qvMotiveTooltip = I18N.getString("MekChassisView.cbMotiveType.QuadVee.tooltip");
 
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-
-        gbc.gridx = 0;
-        gbc.gridy = 0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.anchor = GridBagConstraints.WEST;
+        gbc.anchor = GridBagConstraints.EAST;
         gbc.insets = STANDARD_INSETS;
-        add(createLabel(resourceMap, "lblTonnage", "MekChassisView.spnTonnage.text",
-              "MekChassisView.spnTonnage.tooltip"), gbc);
-        gbc.gridx = 1;
+
         gbc.gridy = 0;
-        spnTonnage.setToolTipText(resourceMap.getString("MekChassisView.spnTonnage.tooltip"));
+        add(createLabel(
+              I18N,
+              "lblTonnage",
+              "MekChassisView.spnTonnage.text",
+              "MekChassisView.spnTonnage.tooltip"
+        ), gbc);
+        gbc.weightx = 1;
+        spnTonnage.setToolTipText(I18N.getString("MekChassisView.spnTonnage.tooltip"));
         add(spnTonnage, gbc);
         spnTonnage.addChangeListener(this);
-
-        add(spnTonnage, gbc);
-        gbc.gridx = 2;
-        gbc.gridy = 0;
-        chkOmni.setText(resourceMap.getString("MekChassisView.chkOmni.text"));
-        chkOmni.setToolTipText(resourceMap.getString("MekChassisView.chkOmni.tooltip"));
+        gbc.weightx = 0;
+        chkOmni.setText(I18N.getString("MekChassisView.chkOmni.text"));
+        chkOmni.setToolTipText(I18N.getString("MekChassisView.chkOmni.tooltip"));
         add(chkOmni, gbc);
         chkOmni.addActionListener(this);
-
-        gbc.gridx = 3;
-        gbc.gridy = 0;
-        chkFrankenMek.setText(resourceMap.getString("MekChassisView.chkFrankenMek.text"));
-        chkFrankenMek.setToolTipText(resourceMap.getString("MekChassisView.chkFrankenMek.tooltip"));
+        chkFrankenMek.setText(I18N.getString("MekChassisView.chkFrankenMek.text"));
+        chkFrankenMek.setToolTipText(I18N.getString("MekChassisView.chkFrankenMek.tooltip"));
         add(chkFrankenMek, gbc);
-        chkFrankenMek.setVisible(false);
+        chkFrankenMek.setEnabled(false);
         chkFrankenMek.addActionListener(this);
 
         gbc.gridx = 0;
         gbc.gridy = 1;
-        add(createLabel(resourceMap, "lblBaseType", "MekChassisView.cbBaseType.text",
-              "MekChassisView.cbBaseType.tooltip"), gbc);
-        gbc.gridx = 1;
+        add(createLabel(
+              I18N,
+              "lblBaseType",
+              "MekChassisView.cbBaseType.text",
+              "MekChassisView.cbBaseType.tooltip"
+        ), gbc);
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        add(createLabel(
+              I18N,
+              "lblMotiveType",
+              "MekChassisView.cbMotiveType.text",
+              "MekChassisView.cbMotiveType.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblStructure",
+              "MekChassisView.cbStructure.text",
+              "MekChassisView.cbStructure.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblEngine",
+              "MekChassisView.cbEngine.text",
+              "MekChassisView.cbEngine.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblGyro",
+              "MekChassisView.cbGyro.text",
+              "MekChassisView.cbGyro.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblCockpit",
+              "MekChassisView.cbCockpit.text",
+              "MekChassisView.cbCockpit.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblEnhancement",
+              "MekChassisView.cbEnhancement.text",
+              "MekChassisView.cbEnhancement.tooltip"
+        ), gbc);
+
+        gbc.gridx++;
         gbc.gridy = 1;
-        gbc.gridwidth = 3;
-        cbBaseType.setToolTipText(resourceMap.getString("MekChassisView.cbBaseType.tooltip"));
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
+        cbBaseType.setToolTipText(I18N.getString("MekChassisView.cbBaseType.tooltip"));
         add(cbBaseType, gbc);
         cbBaseType.addActionListener(this);
         cbBaseType.setPrototypeDisplayValue(CB_SIZE_VALUE);
-
-        gbc.gridx = 0;
-        gbc.gridy = 2;
-        gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblMotiveType", "MekChassisView.cbMotiveType.text",
-              "MekChassisView.cbMotiveType.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 2;
-        gbc.gridwidth = 3;
-        cbMotiveType.setToolTipText(resourceMap.getString("MekChassisView.cbMotiveType.tooltip"));
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        cbMotiveType.setToolTipText(I18N.getString("MekChassisView.cbMotiveType.tooltip"));
         add(cbMotiveType, gbc);
         cbMotiveType.addActionListener(this);
         cbMotiveType.setPrototypeDisplayValue(CB_SIZE_VALUE);
-
-        gbc.gridx = 0;
-        gbc.gridy = 3;
-        gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblStructure", "MekChassisView.cbStructure.text",
-              "MekChassisView.cbStructure.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 3;
-        gbc.gridwidth = 3;
-        cbStructure.setToolTipText(resourceMap.getString("MekChassisView.cbStructure.tooltip"));
+        cbStructure.setToolTipText(I18N.getString("MekChassisView.cbStructure.tooltip"));
         add(cbStructure, gbc);
         cbStructure.addActionListener(this);
         cbEnhancement.setPrototypeDisplayValue(CB_SIZE_EQUIPMENT);
-
-        gbc.gridx = 0;
-        gbc.gridy = 4;
-        gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblEngine", "MekChassisView.cbEngine.text",
-              "MekChassisView.cbEngine.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 4;
-        gbc.gridwidth = 3;
-        cbEngine.setToolTipText(resourceMap.getString("MekChassisView.cbEngine.tooltip"));
+        cbEngine.setToolTipText(I18N.getString("MekChassisView.cbEngine.tooltip"));
         add(cbEngine, gbc);
         cbEngine.addActionListener(this);
         cbEngine.setPrototypeDisplayValue(CB_SIZE_ENGINE);
-
-        gbc.gridx = 0;
-        gbc.gridy = 5;
-        gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblGyro", "MekChassisView.cbGyro.text",
-              "MekChassisView.cbGyro.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 5;
-        gbc.gridwidth = 3;
-        cbGyro.setToolTipText(resourceMap.getString("MekChassisView.cbGyro.tooltip"));
+        cbGyro.setToolTipText(I18N.getString("MekChassisView.cbGyro.tooltip"));
         add(cbGyro, gbc);
         cbGyro.addActionListener(this);
         cbGyro.setPrototypeDisplayValue(1);
-
-        gbc.gridx = 0;
-        gbc.gridy = 6;
-        gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblCockpit", "MekChassisView.cbCockpit.text",
-              "MekChassisView.cbCockpit.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 6;
-        gbc.gridwidth = 3;
-        cbCockpit.setToolTipText(resourceMap.getString("MekChassisView.cbCockpit.tooltip"));
+        cbCockpit.setToolTipText(I18N.getString("MekChassisView.cbCockpit.tooltip"));
         add(cbCockpit, gbc);
         cbCockpit.addActionListener(this);
         cbCockpit.setPrototypeDisplayValue(0);
-
-        gbc.gridx = 0;
-        gbc.gridy = 7;
-        gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblEnhancement", "MekChassisView.cbEnhancement.text",
-              "MekChassisView.cbEnhancement.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridy = 7;
-        gbc.gridwidth = 3;
-        cbEnhancement.setNullValue(resourceMap.getString("MekChassisView.cbEnhancement.null"));
-        cbEnhancement.setToolTipText(resourceMap.getString("MekChassisView.cbEnhancement.tooltip"));
+        cbEnhancement.setNullValue(I18N.getString("MekChassisView.cbEnhancement.null"));
+        cbEnhancement.setToolTipText(I18N.getString("MekChassisView.cbEnhancement.tooltip"));
         add(cbEnhancement, gbc);
         cbEnhancement.addActionListener(this);
         cbEnhancement.setPrototypeDisplayValue(CB_SIZE_EQUIPMENT);
-
-        chkFullHeadEject.setText(resourceMap.getString("MekChassisView.chkFullHeadEject.text"));
-        gbc.gridx = 1;
-        gbc.gridy = 8;
-        gbc.gridwidth = 3;
+        chkFullHeadEject.setText(I18N.getString("MekChassisView.chkFullHeadEject.text"));
         add(chkFullHeadEject, gbc);
-        chkFullHeadEject.setToolTipText(resourceMap.getString("MekChassisView.chkFullHeadEject.tooltip"));
+        chkFullHeadEject.setToolTipText(I18N.getString("MekChassisView.chkFullHeadEject.tooltip"));
         chkFullHeadEject.addActionListener(this);
-
-        chkDNICockpitMod.setText(resourceMap.getString("MekChassisView.chkDNICockpitMod.text"));
-        gbc.gridx = 1;
-        gbc.gridy = 9;
-        gbc.gridwidth = 3;
+        chkDNICockpitMod.setText(I18N.getString("MekChassisView.chkDNICockpitMod.text"));
         add(chkDNICockpitMod, gbc);
-        chkDNICockpitMod.setToolTipText(resourceMap.getString("MekChassisView.chkDNICockpitMod.tooltip"));
+        chkDNICockpitMod.setToolTipText(I18N.getString("MekChassisView.chkDNICockpitMod.tooltip"));
         chkDNICockpitMod.addActionListener(this);
-
-        chkEICockpit.setText(resourceMap.getString("MekChassisView.chkEICockpit.text"));
-        gbc.gridx = 1;
-        gbc.gridy = 10;
-        gbc.gridwidth = 3;
-        add(chkEICockpit, gbc);
-        chkEICockpit.setToolTipText(resourceMap.getString("MekChassisView.chkEICockpit.tooltip"));
-        chkEICockpit.addActionListener(this);
-
-        chkDamageInterruptCircuit.setText(resourceMap.getString("MekChassisView.chkDamageInterruptCircuit.text"));
-        gbc.gridx = 1;
-        gbc.gridy = 11;
-        gbc.gridwidth = 3;
+        chkDamageInterruptCircuit.setText(I18N.getString("MekChassisView.chkDamageInterruptCircuit.text"));
         add(chkDamageInterruptCircuit, gbc);
-        chkDamageInterruptCircuit.setToolTipText(resourceMap.getString(
+        chkDamageInterruptCircuit.setToolTipText(I18N.getString(
               "MekChassisView.chkDamageInterruptCircuit.tooltip"));
         chkDamageInterruptCircuit.addActionListener(this);
-
-        btnResetChassis.setText(resourceMap.getString("MekChassisView.btnResetChassis.text"));
-        gbc.gridx = 1;
-        gbc.gridy = 12;
-        gbc.gridwidth = 3;
+        chkEICockpit.setText(I18N.getString("MekChassisView.chkEICockpit.text"));
+        add(chkEICockpit, gbc);
+        chkEICockpit.setToolTipText(I18N.getString("MekChassisView.chkEICockpit.tooltip"));
+        chkEICockpit.addActionListener(this);
+        btnResetChassis.setText(I18N.getString("MekChassisView.btnResetChassis.text"));
         add(btnResetChassis, gbc);
-        btnResetChassis.setToolTipText(resourceMap.getString("MekChassisView.btnResetChassis.tooltip"));
+        btnResetChassis.setToolTipText(I18N.getString("MekChassisView.btnResetChassis.tooltip"));
         btnResetChassis.addActionListener(this);
     }
 
@@ -730,7 +695,7 @@ public class BMChassisView extends BuildView implements ActionListener, ChangeLi
         chkDNICockpitMod.removeActionListener(this);
         EquipmentType dniEquipment = EquipmentType.get("DNICockpitModification");
         boolean isLegal = (dniEquipment != null) && techManager.isLegal(dniEquipment);
-        chkDNICockpitMod.setVisible(isLegal);
+        chkDNICockpitMod.setEnabled(isLegal);
         if (!isLegal && chkDNICockpitMod.isSelected()) {
             chkDNICockpitMod.setSelected(false);
             notifyListeners(l -> l.dniCockpitModChanged(false));
@@ -742,7 +707,7 @@ public class BMChassisView extends BuildView implements ActionListener, ChangeLi
         chkEICockpit.removeActionListener(this);
         EquipmentType eiEquipment = EquipmentType.get("EIInterface");
         boolean isLegal = (eiEquipment != null) && techManager.isLegal(eiEquipment);
-        chkEICockpit.setVisible(isLegal);
+        chkEICockpit.setEnabled(isLegal);
         if (!isLegal && chkEICockpit.isSelected()) {
             chkEICockpit.setSelected(false);
             notifyListeners(l -> l.eiCockpitChanged(false));
@@ -754,7 +719,7 @@ public class BMChassisView extends BuildView implements ActionListener, ChangeLi
         chkDamageInterruptCircuit.removeActionListener(this);
         EquipmentType dicEquipment = EquipmentType.get("DamageInterruptCircuit");
         boolean isLegal = (dicEquipment != null) && techManager.isLegal(dicEquipment);
-        chkDamageInterruptCircuit.setVisible(isLegal);
+        chkDamageInterruptCircuit.setEnabled(isLegal);
         if (!isLegal && chkDamageInterruptCircuit.isSelected()) {
             chkDamageInterruptCircuit.setSelected(false);
             notifyListeners(l -> l.damageInterruptCircuitChanged(false));
@@ -765,7 +730,7 @@ public class BMChassisView extends BuildView implements ActionListener, ChangeLi
     private void refreshFrankenMek() {
         chkFrankenMek.removeActionListener(this);
         boolean isExperimentalOrUnofficial = techManager.getTechLevel().compareTo(SimpleTechLevel.EXPERIMENTAL) >= 0;
-        chkFrankenMek.setVisible(isExperimentalOrUnofficial);
+        chkFrankenMek.setEnabled(isExperimentalOrUnofficial);
         if (!isExperimentalOrUnofficial && chkFrankenMek.isSelected()) {
             chkFrankenMek.setSelected(false);
             notifyListeners(l -> l.frankenMekChanged(false));

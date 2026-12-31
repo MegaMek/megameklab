@@ -32,7 +32,6 @@
  */
 package megameklab.ui.supportVehicle;
 
-import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -40,9 +39,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import megamek.common.SimpleTechLevel;
+import megamek.common.TechConstants;
 import megamek.common.bays.CrewQuartersCargoBay;
 import megamek.common.bays.EjectionSeatCargoBay;
 import megamek.common.bays.FirstClassQuartersCargoBay;
@@ -52,6 +54,7 @@ import megamek.common.bays.StandardSeatCargoBay;
 import megamek.common.bays.SteerageQuartersCargoBay;
 import megamek.common.enums.Faction;
 import megamek.common.enums.TechRating;
+import megamek.common.equipment.ArmorType;
 import megamek.common.equipment.Engine;
 import megamek.common.equipment.EquipmentType;
 import megamek.common.equipment.EquipmentTypeLookup;
@@ -62,23 +65,30 @@ import megamek.common.equipment.Transporter;
 import megamek.common.equipment.enums.FuelType;
 import megamek.common.exceptions.LocationFullException;
 import megamek.common.interfaces.ITechManager;
+import megamek.common.units.Aero;
 import megamek.common.units.Entity;
 import megamek.common.units.EntityMovementMode;
 import megamek.common.units.EntityWeightClass;
 import megamek.common.units.FixedWingSupport;
+import megamek.common.units.LargeSupportTank;
 import megamek.common.units.Tank;
 import megamek.common.units.UnitRole;
+import megamek.common.units.VTOL;
 import megamek.common.verifier.Ceil;
 import megamek.common.verifier.TestEntity;
 import megamek.common.verifier.TestSupportVehicle;
 import megamek.logging.MMLogger;
 import megameklab.ui.EntitySource;
 import megameklab.ui.battlefieldSupport.BFSLinkedEditor;
+import megameklab.ui.generalUnit.ArmorAllocationView;
 import megameklab.ui.generalUnit.BasicInfoView;
 import megameklab.ui.generalUnit.FuelView;
 import megameklab.ui.generalUnit.IconView;
+import megameklab.ui.generalUnit.MVFArmorView;
 import megameklab.ui.generalUnit.MovementView;
+import megameklab.ui.generalUnit.PatchworkArmorView;
 import megameklab.ui.generalUnit.summary.*;
+import megameklab.ui.listeners.ArmorAllocationListener;
 import megameklab.ui.listeners.SVBuildListener;
 import megameklab.ui.util.ITab;
 import megameklab.ui.util.RefreshListener;
@@ -87,13 +97,15 @@ import megameklab.util.UnitUtil;
 /**
  * Structure tab for support vehicle construction
  */
-public class SVStructureTab extends ITab implements SVBuildListener {
+public class SVStructureTab extends ITab implements SVBuildListener, ArmorAllocationListener {
     private static final MMLogger LOGGER = MMLogger.create(SVStructureTab.class);
 
     private RefreshListener refresh = null;
-    private JPanel masterPanel;
     private BasicInfoView panBasicInfo;
     private SVChassisView panChassis;
+    private MVFArmorView panArmor;
+    private ArmorAllocationView panArmorAllocation;
+    private PatchworkArmorView panPatchwork;
     private MovementView panMovement;
     private FuelView panFuel;
     private SummaryView panSummary;
@@ -103,9 +115,7 @@ public class SVStructureTab extends ITab implements SVBuildListener {
 
     public SVStructureTab(EntitySource eSource) {
         super(eSource);
-        setLayout(new BorderLayout());
         setupPanels();
-        add(masterPanel, BorderLayout.CENTER);
         refresh();
     }
 
@@ -114,14 +124,22 @@ public class SVStructureTab extends ITab implements SVBuildListener {
     }
 
     private void setupPanels() {
-        masterPanel = new JPanel(new GridBagLayout());
+        setLayout(new GridBagLayout());
         panBasicInfo = new BasicInfoView(getSV().getConstructionTechAdvancement());
         panChassis = new SVChassisView(panBasicInfo);
+        panArmor = new MVFArmorView(panBasicInfo, true);
+        panPatchwork = new PatchworkArmorView(panBasicInfo);
+        panArmorAllocation = new ArmorAllocationView(panBasicInfo, eSource.getEntity().getEntityType());
         panMovement = new MovementView(panBasicInfo);
         panFuel = new FuelView();
         panChassisMod = new SVChassisModView(panBasicInfo);
         panCrew = new SVCrewView();
         iconView = new IconView();
+        if (getSV().hasPatchworkArmor()) {
+            panArmorAllocation.showPatchwork(true);
+        } else {
+            panPatchwork.setVisible(false);
+        }
         panSummary = new SummaryView(eSource,
               new UnitTypeSummaryItem(),
               new StructureSummaryItem(),
@@ -137,54 +155,43 @@ public class SVStructureTab extends ITab implements SVBuildListener {
         JPanel leftPanel = new JPanel();
         JPanel midPanel = new JPanel();
         JPanel rightPanel = new JPanel();
-        leftPanel.setLayout(new GridBagLayout());
-        midPanel.setLayout(new GridBagLayout());
-        rightPanel.setLayout(new GridBagLayout());
+        leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
+        midPanel.setLayout(new BoxLayout(midPanel, BoxLayout.Y_AXIS));
+        rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
+
+        leftPanel.add(panBasicInfo);
+        leftPanel.add(iconView);
+        leftPanel.add(panChassis);
+
+        midPanel.add(panMovement);
+        midPanel.add(panFuel);
+        midPanel.add(panCrew);
+        midPanel.add(panSummary);
+
+        rightPanel.add(panChassisMod);
+        rightPanel.add(panArmor);
+        rightPanel.add(panPatchwork);
+        rightPanel.add(panArmorAllocation);
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(5, 5, 5, 5);
-        gbc.gridwidth = 1;
-
         gbc.gridx = 0;
         gbc.gridy = 0;
-        leftPanel.add(panBasicInfo, gbc);
-        gbc.gridy++;
-        leftPanel.add(iconView, gbc);
-        gbc.gridy++;
-        leftPanel.add(panChassis, gbc);
-
-        gbc.gridx = 1;
-        gbc.gridy = 0;
-        midPanel.add(panMovement, gbc);
-        gbc.gridy++;
-        midPanel.add(panFuel, gbc);
-        gbc.gridy++;
-        midPanel.add(panSummary, gbc);
-
-        gbc.gridx = 2;
-        gbc.gridy = 0;
-        rightPanel.add(panChassisMod, gbc);
-        gbc.gridy++;
-        rightPanel.add(panCrew, gbc);
-
-        gbc = new GridBagConstraints();
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.fill = java.awt.GridBagConstraints.NONE;
+        gbc.fill = GridBagConstraints.NONE;
         gbc.weightx = 0.0;
         gbc.weighty = 1.0;
         gbc.anchor = GridBagConstraints.NORTHWEST;
         gbc.insets = new Insets(5, 5, 5, 5);
-        masterPanel.add(leftPanel, gbc);
+        add(leftPanel, gbc);
         gbc.gridx = 1;
-        masterPanel.add(midPanel, gbc);
+        add(midPanel, gbc);
         gbc.gridx = 2;
-        masterPanel.add(rightPanel, gbc);
+        add(rightPanel, gbc);
 
         panBasicInfo.setBorder(BorderFactory.createTitledBorder("Basic Information"));
         panChassis.setBorder(BorderFactory.createTitledBorder("Chassis"));
+        panArmor.setBorder(BorderFactory.createTitledBorder("Armor"));
+        panArmorAllocation.setBorder(BorderFactory.createTitledBorder("Armor Allocation"));
+        panPatchwork.setBorder(BorderFactory.createTitledBorder("Patchwork Armor"));
         panMovement.setBorder(BorderFactory.createTitledBorder("Movement"));
         panFuel.setBorder(BorderFactory.createTitledBorder("Fuel"));
         panChassisMod.setBorder(BorderFactory.createTitledBorder("Chassis Modifications"));
@@ -198,6 +205,9 @@ public class SVStructureTab extends ITab implements SVBuildListener {
         panBasicInfo.setFromEntity(getSV());
         syncBattlefieldSupportControl();
         panChassis.setFromEntity(getSV());
+        panArmor.setFromEntity(getSV());
+        panArmorAllocation.setFromEntity(getSV());
+        panPatchwork.setFromEntity(getSV());
         panMovement.setFromEntity(getSV());
         refreshFuel();
         panChassisMod.setFromEntity(getSV());
@@ -246,6 +256,9 @@ public class SVStructureTab extends ITab implements SVBuildListener {
     private void removeAllListeners() {
         panBasicInfo.removeListener(this);
         panChassis.removeListener(this);
+        panArmor.removeListener(this);
+        panArmorAllocation.removeListener(this);
+        panPatchwork.removeListener(this);
         panMovement.removeListener(this);
         panFuel.removeListener(this);
         panChassisMod.removeListener(this);
@@ -255,6 +268,9 @@ public class SVStructureTab extends ITab implements SVBuildListener {
     private void addAllListeners() {
         panBasicInfo.addListener(this);
         panChassis.addListener(this);
+        panArmor.addListener(this);
+        panArmorAllocation.addListener(this);
+        panPatchwork.addListener(this);
         panMovement.addListener(this);
         panFuel.addListener(this);
         panChassisMod.addListener(this);
@@ -401,12 +417,280 @@ public class SVStructureTab extends ITab implements SVBuildListener {
     }
 
     @Override
+    public void armorTypeChanged(int at, int armorTechLevel) {
+        if (at != EquipmentType.T_ARMOR_PATCHWORK) {
+            double initialArmorTonnage = getEntity().getArmorWeight();
+            double initialArmorPoints = getEntity().getLabTotalArmorPoints();
+            UnitUtil.removeISorArmorMounts(getEntity(), false);
+            getEntity().setArmorTechLevel(armorTechLevel);
+            getEntity().setArmorType(at);
+            ArmorType armor = ArmorType.of(at, TechConstants.isClan(armorTechLevel));
+            getEntity().setBARRating(armor.getBAR());
+            getEntity().setArmorTechRating(panArmor.getTechRating());
+
+            if (getEntity().getWeightClass() == EntityWeightClass.WEIGHT_SMALL_SUPPORT) {
+                double weight = initialArmorPoints * TestSupportVehicle.armorWeightPerPoint(getEntity());
+                getEntity().setArmorTonnage(TestEntity.ceil(weight, Ceil.KILO));
+            } else {
+                double maxArmorTonnage = UnitUtil.getMaximumArmorTonnage(getEntity());
+                if (initialArmorTonnage > maxArmorTonnage) {
+                    getEntity().setArmorTonnage(maxArmorTonnage);
+                }
+            }
+
+            panArmorAllocation.showPatchwork(false);
+            panPatchwork.setVisible(false);
+        } else {
+            panPatchwork.setFromEntity(getEntity());
+            panArmorAllocation.showPatchwork(true);
+            panPatchwork.setVisible(true);
+        }
+        panArmor.setFromEntity(getEntity(), true);
+        panArmorAllocation.setFromEntity(getEntity());
+        refresh.refreshSummary();
+        refresh.refreshStatus();
+        refresh.refreshBuild();
+        refresh.refreshPreview();
+    }
+
+    @Override
+    public void armorTechRatingChanged(TechRating techRating) {
+        double initialArmorPoints = getEntity().getLabTotalArmorPoints();
+        getEntity().setArmorTechRating(techRating);
+        getEntity().recalculateTechAdvancement();
+        if (getEntity().getWeightClass() == EntityWeightClass.WEIGHT_SMALL_SUPPORT) {
+            double weight = initialArmorPoints * TestSupportVehicle.armorWeightPerPoint(getEntity());
+            getEntity().setArmorTonnage(TestEntity.ceil(weight, Ceil.KILO));
+        }
+        panArmor.setFromEntity(getEntity());
+        panArmorAllocation.setFromEntity(getEntity());
+        refresh.refreshSummary();
+        refresh.refreshStatus();
+        refresh.refreshPreview();
+    }
+
+    @Override
+    public void armorBARRatingChanged(int bar) {
+        double initialArmorPoints = getEntity().getLabTotalArmorPoints();
+        getEntity().setBARRating(bar);
+        if (getEntity().getWeightClass() == EntityWeightClass.WEIGHT_SMALL_SUPPORT) {
+            double weight = initialArmorPoints * TestSupportVehicle.armorWeightPerPoint(getEntity());
+            getEntity().setArmorTonnage(TestEntity.ceil(weight, Ceil.KILO));
+        }
+        panArmor.setFromEntity(getEntity());
+        panArmorAllocation.setFromEntity(getEntity());
+        refresh.refreshSummary();
+        refresh.refreshStatus();
+        refresh.refreshPreview();
+    }
+
+    @Override
+    public void maximizeArmor() {
+        double maxTonnage = UnitUtil.getMaximumArmorTonnage(getEntity());
+        getEntity().setArmorTonnage(maxTonnage);
+        panArmor.removeListener(this);
+        panArmor.setFromEntity(getEntity());
+        panArmor.addListener(this);
+
+        panArmorAllocation.setFromEntity(getEntity());
+        refresh.refreshSummary();
+        refresh.refreshStatus();
+        refresh.refreshPreview();
+    }
+
+    @Override
+    public void useRemainingTonnageArmor() {
+        double currentTonnage = UnitUtil.getEntityVerifier(getEntity())
+              .calculateWeight();
+        currentTonnage += UnitUtil.getUnallocatedAmmoTonnage(getEntity());
+        double totalTonnage = getEntity().getWeight();
+        double remainingTonnage = totalTonnage - currentTonnage;
+        if (getEntity().getWeightClass() != EntityWeightClass.WEIGHT_SMALL_SUPPORT) {
+            remainingTonnage = TestEntity.floor(remainingTonnage, Ceil.HALF_TON);
+        }
+
+        double maxArmor = Math.clamp(getEntity().getArmorWeight() + remainingTonnage, 0,
+              UnitUtil.getMaximumArmorTonnage(getEntity()));
+        getEntity().setArmorTonnage(maxArmor);
+        panArmor.removeListener(this);
+        panArmor.setFromEntity(getEntity());
+        panArmor.addListener(this);
+
+        panArmorAllocation.setFromEntity(getEntity());
+        refresh.refreshSummary();
+        refresh.refreshStatus();
+        refresh.refreshPreview();
+    }
+
+    @Override
+    public void armorTonnageChanged(double tonnage) {
+        getEntity().setArmorTonnage(TestEntity.ceil(tonnage, Ceil.HALF_TON));
+        panArmorAllocation.setFromEntity(getEntity());
+        refresh.refreshSummary();
+        refresh.refreshStatus();
+        refresh.refreshPreview();
+    }
+
+    @Override
+    public void armorFactorChanged(int points) {
+        double weight = TestSupportVehicle.armorWeightPerPoint(getEntity()) * points;
+        getEntity().setArmorTonnage(weight);
+        panArmorAllocation.setFromEntity(getEntity());
+        refresh.refreshSummary();
+        refresh.refreshStatus();
+        refresh.refreshPreview();
+    }
+
+    @Override
+    public void armorPointsChanged(int location, int front, int rear) {
+        getEntity().initializeArmor(front, location);
+        if (panArmor.getArmorType() == EquipmentType.T_ARMOR_PATCHWORK) {
+            getEntity().setArmorTonnage(panArmorAllocation.getTotalArmorWeight(getEntity()));
+        }
+        panArmor.setFromEntity(getEntity(), true);
+        panArmorAllocation.setFromEntity(getEntity());
+        refresh.refreshPreview();
+        refresh.refreshSummary();
+        refresh.refreshStatus();
+    }
+
+    @Override
+    public void patchworkChanged(int location, ArmorType armor) {
+        UnitUtil.resetArmor(getEntity(), location);
+
+        int crits = armor.getPatchworkSlotsMekSV();
+        if (getEntity().getEmptyCriticalSlots(location) < crits) {
+            JOptionPane.showMessageDialog(this,
+                  "%s does not fit in location %s. Resetting to Standard Armor in this location."
+                        .formatted(armor.getName(), getEntity().getLocationName(location)),
+                  "Error",
+                  JOptionPane.INFORMATION_MESSAGE);
+            getEntity().setArmorType(EquipmentType.T_ARMOR_STANDARD, location);
+            getEntity().setArmorTechLevel(TechConstants.T_INTRO_BOX_SET);
+            panPatchwork.setFromEntity(getEntity());
+        } else {
+            getEntity().setArmorType(armor.getArmorType(), location);
+            getEntity().setArmorTechLevel(armor.getTechLevel(getTechManager().getGameYear(), armor.isClan()));
+            getEntity().setBARRating(armor.getBAR(), location);
+            for (; crits > 0; crits--) {
+                try {
+                    getEntity().addEquipment(Mounted.createMounted(getEntity(), armor), location, false);
+                } catch (LocationFullException ignored) {
+                }
+            }
+        }
+        getEntity().setArmorTonnage(panArmorAllocation.getTotalArmorWeight(getEntity()));
+        panArmor.setFromEntity(getEntity(), true);
+        panArmorAllocation.setFromEntity(getEntity());
+        refresh.refreshBuild();
+        refresh.refreshPreview();
+        refresh.refreshSummary();
+        refresh.refreshStatus();
+    }
+
+    @Override
+    public void autoAllocateArmor() {
+        // Key location indices that have different values for support tanks and aero
+        final int front, rear, body;
+        if (getEntity() instanceof Aero) {
+            front = FixedWingSupport.LOC_NOSE;
+            rear = FixedWingSupport.LOC_AFT;
+            body = FixedWingSupport.LOC_BODY;
+        } else {
+            front = Tank.LOC_FRONT;
+            rear = (getEntity() instanceof LargeSupportTank) ? LargeSupportTank.LOC_REAR : Tank.LOC_REAR;
+            body = Tank.LOC_BODY;
+        }
+        int pointsToAllocate = TestEntity.getArmorPoints(getEntity());
+
+        for (int location = 0; location < getEntity().locations(); location++) {
+            getEntity().initializeArmor(0, location);
+        }
+
+        // Discount body, as it's not armored
+        int numLocations = getEntity().locations() - 1;
+        // Aerospace units also have a wings location for squadrons. It's irrelevant for support
+        // vehicles, but it's still there.
+        if (getEntity().isAero()) {
+            numLocations--;
+        }
+
+        // Make sure that the VTOL rotor has the 2 armor it should have
+        if (getEntity() instanceof VTOL) {
+            getEntity().initializeArmor(Math.min(pointsToAllocate, 2), VTOL.LOC_ROTOR);
+            pointsToAllocate -= 2;
+            numLocations--;
+        }
+
+        // Determine the percentage of total armor each location should get
+        double otherPercent = 1.0 / numLocations;
+        double remainingPercent = 1.0 - (otherPercent * (numLocations - 2));
+        // Front should be slightly more armored and rear slightly less
+        double frontPercent = remainingPercent * 0.6;
+        double rearPercent = remainingPercent * 0.4;
+
+        // With the percentage of total for each location, assign armor
+        int allocatedPoints = 0;
+        for (int location = 0; location < getEntity().locations(); location++) {
+            if ((location == body)
+                  || ((getEntity() instanceof VTOL) && (location == VTOL.LOC_ROTOR))
+                  || ((getEntity().isAero()) && (location == FixedWingSupport.LOC_WINGS))) {
+                continue;
+            }
+            int armorToAllocate;
+            if (location == front) {
+                armorToAllocate = (int) (pointsToAllocate * frontPercent);
+            } else if (location == rear) {
+                armorToAllocate = (int) (pointsToAllocate * rearPercent);
+            } else {
+                armorToAllocate = (int) (pointsToAllocate * otherPercent);
+            }
+            getEntity().initializeArmor(armorToAllocate, location);
+            allocatedPoints += armorToAllocate;
+        }
+
+        // Because of rounding, may have leftover armor: allocate it to front
+        int unallocated = pointsToAllocate - allocatedPoints;
+        int currentFrontArmor = getEntity().getOArmor(front);
+        getEntity().initializeArmor(currentFrontArmor + unallocated, front);
+
+        panArmorAllocation.setFromEntity(getEntity());
+        refresh.refreshPreview();
+        refresh.refreshSummary();
+        refresh.refreshStatus();
+    }
+
+    @Override
     public void tonnageChanged(double tonnage) {
         boolean wasLarge = getEntity().getWeightClass() == EntityWeightClass.WEIGHT_LARGE_SUPPORT;
         getEntity().setWeight(TestEntity.ceil(tonnage, tonnage < 5 ? Ceil.KILO : Ceil.HALF_TON));
         if (!getEntity().isAero() && !getEntity().getMovementMode().equals(EntityMovementMode.VTOL)) {
             if ((getEntity().getWeightClass() == EntityWeightClass.WEIGHT_LARGE_SUPPORT) != wasLarge) {
                 toggleLargeSupport();
+            }
+        }
+        // Remove any ejection seats
+        if (getEntity().getWeightClass() != EntityWeightClass.WEIGHT_SMALL_SUPPORT
+              && !getEntity().getMovementMode().isVTOL()
+              && !getEntity().isAero()
+        ) {
+            final List<Transporter> current = getSV().getTransports().stream()
+                  .filter(t -> t instanceof EjectionSeatCargoBay)
+                  .toList();
+            for (Transporter t : current) {
+                getSV().removeTransporter(t);
+            }
+        }
+        // Remove any quarters
+        if (getEntity().getWeightClass() == EntityWeightClass.WEIGHT_SMALL_SUPPORT) {
+            final List<Transporter> current = getSV().getTransports().stream()
+                  .filter(t -> (t instanceof FirstClassQuartersCargoBay)
+                        || (t instanceof SecondClassQuartersCargoBay)
+                        || (t instanceof CrewQuartersCargoBay)
+                        || (t instanceof SteerageQuartersCargoBay))
+                  .toList();
+            for (Transporter t : current) {
+                getSV().removeTransporter(t);
             }
         }
         panChassisMod.setFromEntity(getSV());
@@ -606,6 +890,7 @@ public class SVStructureTab extends ITab implements SVBuildListener {
             initTurretArmor(getTank().getLocTurret2());
         }
         getTank().autoSetInternal();
+        panChassisMod.setFromEntity(getTank());
         panChassis.setFromEntity(getTank());
         refresh.refreshArmor();
         refresh.refreshBuild();
@@ -805,7 +1090,7 @@ public class SVStructureTab extends ITab implements SVBuildListener {
           int secondClass, int secondClassPod,
           int crew, int crewPod,
           int steerage, int steeragePod) {
-        // Clear out any existing standard or pillion seating.
+        // Clear out any existing quarters.
         final List<Transporter> current = getSV().getTransports().stream()
               .filter(t -> (t instanceof FirstClassQuartersCargoBay)
                     || (t instanceof SecondClassQuartersCargoBay)

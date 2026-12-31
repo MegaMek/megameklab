@@ -38,9 +38,12 @@ import java.awt.GridBagLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.Enumeration;
+import java.util.ResourceBundle;
 import java.util.StringJoiner;
 import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JTextPane;
+import javax.swing.SwingConstants;
 
 import com.formdev.flatlaf.ui.FlatTextBorder;
 import megamek.client.ui.util.DisplayTextField;
@@ -52,16 +55,14 @@ import megamek.common.options.OptionsConstants;
 import megamek.common.options.PilotOptions;
 import megamek.common.units.ConvInfantry;
 import megameklab.ui.EntitySource;
-import megameklab.ui.generalUnit.BuildView;
-import megameklab.ui.generalUnit.StandardBuildLabel;
 import megameklab.ui.util.IView;
-import megameklab.ui.util.WidthControlComponent;
 
 public class CIAdvancedView extends IView {
+    private static final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
 
     private static final String LIST_ITEM_SEPARATOR = ";";
 
-    private final DisplayTextField txtArmor = new DisplayTextField("None", WidthControlComponent.TEXT_FIELD_COLUMNS);
+    private final DisplayTextField txtArmor = new DisplayTextField();
     private final JTextPane txtSpecializations = new OptionsListTextPane(txtArmor);
     private final JTextPane txtAugmentations = new OptionsListTextPane(txtArmor);
 
@@ -70,10 +71,17 @@ public class CIAdvancedView extends IView {
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = BuildView.STANDARD_INSETS;
-        gbc.gridy = 0;
-        add(new StandardBuildLabel("Armor:"), gbc);
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
+
+        gbc.gridx = 0;
+        add(new JLabel(I18N.getString("CIAdvancedView.armor.text"), SwingConstants.RIGHT), gbc);
+        add(new JLabel(I18N.getString("CIAdvancedView.specializations.text"), SwingConstants.RIGHT), gbc);
+        add(new JLabel(I18N.getString("CIAdvancedView.augmentations.text"), SwingConstants.RIGHT), gbc);
+
+        gbc.gridx++;
+        gbc.weightx = 1;
+        txtArmor.setText(I18N.getString("CIAdvancedView.none.text"));
         add(txtArmor, gbc);
         txtArmor.addMouseListener(new MouseAdapter() {
             @Override
@@ -81,10 +89,6 @@ public class CIAdvancedView extends IView {
                 structureTab.showArmorChoiceTable();
             }
         });
-
-        gbc.gridy++;
-        gbc.anchor = GridBagConstraints.NORTH;
-        add(new StandardBuildLabel("Specializations:"), gbc);
         add(txtSpecializations, gbc);
         txtSpecializations.addMouseListener(new MouseAdapter() {
             @Override
@@ -92,9 +96,6 @@ public class CIAdvancedView extends IView {
                 structureTab.showSpecializationChoiceTable();
             }
         });
-
-        gbc.gridy++;
-        add(new StandardBuildLabel("Augmentations:"), gbc);
         add(txtAugmentations, gbc);
         txtAugmentations.addMouseListener(new MouseAdapter() {
             @Override
@@ -112,13 +113,13 @@ public class CIAdvancedView extends IView {
                 armorName = armor.getName();
             } else {
                 armorName = getInfantry().getCustomArmorName() != null ? getInfantry().getCustomArmorName()
-                      : "Custom";
+                      : I18N.getString("CIAdvancedView.custom.text");
                 if (!getInfantry().getArmorSpecials().isBlank()) {
                     armorName += " " + getInfantry().getArmorSpecials();
                 }
             }
         } else {
-            armorName = "None";
+            armorName = I18N.getString("CIAdvancedView.none.text");
             if (!getInfantry().getArmorSpecials().isBlank()) {
                 armorName += " " + getInfantry().getArmorSpecials();
             }
@@ -130,7 +131,7 @@ public class CIAdvancedView extends IView {
 
     void updateSpecializations() {
         if (getInfantry().getSpecializations() == 0) {
-            txtSpecializations.setText("None");
+            txtSpecializations.setText(I18N.getString("CIAdvancedView.none.text"));
         } else {
             StringJoiner sj = new StringJoiner(LIST_ITEM_SEPARATOR + "<br>");
             for (int i = 0; i < ConvInfantry.NUM_SPECIALIZATIONS; i++) {
@@ -171,7 +172,7 @@ public class CIAdvancedView extends IView {
                 sj.add(displayText);
             }
         }
-        txtAugmentations.setText((sj.length() > 0) ? sj.toString() : "None");
+        txtAugmentations.setText((sj.length() > 0) ? sj.toString() : I18N.getString("CIAdvancedView.none.text"));
     }
 
     /**

@@ -40,19 +40,18 @@ import java.text.MessageFormat;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.concurrent.CopyOnWriteArrayList;
-import javax.swing.Box;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
-import javax.swing.border.EmptyBorder;
+import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
-import com.formdev.flatlaf.FlatClientProperties;
 import megamek.common.interfaces.ITechManager;
+import megamek.common.ui.SmallFontHelpTextLabel;
 import megamek.common.units.Aero;
 import megamek.common.units.Entity;
 import megamek.common.units.Jumpship;
@@ -91,7 +90,11 @@ public class WSChassisView extends BuildView implements ActionListener, ChangeLi
 
     private final JSpinner spnTonnage = new JSpinner(spnTonnageModel);
     private final JComboBox<String> cbBaseType = new JComboBox<>();
-    private final JLabel lblRange;
+    private final JLabel lblRange = createLabel(
+          I18N,
+          "lblRange",
+          "AdvAeroChassisView.spnRange.text"
+    );
     private final JSpinner spnRange = new JSpinner(new SpinnerNumberModel(15, 15, 30, 1));
     private final JCheckBox chkLFBattery = new JCheckBox(I18N.getString("AdvAeroChassisView.chkLFBattery.text"));
     private final JCheckBox chkModular = new JCheckBox(I18N.getString("AdvAeroChassisView.chkModular.text"));
@@ -99,8 +102,12 @@ public class WSChassisView extends BuildView implements ActionListener, ChangeLi
     private final JCheckBox chkMilitary = new JCheckBox(I18N.getString("AdvAeroChassisView.chkMilitary.text"));
     private final JSpinner spnSI = new JSpinner(spnSIModel);
 
-    private final JLabel primitiveLabel = new JLabel(I18N.getString("AdvAeroChassisView.primitiveInfo.text"));
-    private final JLabel tonnageRangeLabel = new JLabel();
+    private final JLabel emptyPrimitiveLabel = new JLabel();
+    private final JLabel primitiveLabel = new SmallFontHelpTextLabel(
+          I18N.getString("AdvAeroChassisView.primitiveInfo.text"),
+          SwingConstants.CENTER
+    );
+    private final JLabel tonnageRangeLabel = new SmallFontHelpTextLabel(SwingConstants.CENTER);
 
     private final ITechManager techManager;
     private int baseType;
@@ -112,79 +119,57 @@ public class WSChassisView extends BuildView implements ActionListener, ChangeLi
     public WSChassisView(ITechManager techManager) {
         this.techManager = techManager;
 
-        lblRange = createLabel("lblRange", I18N.getString("AdvAeroChassisView.spnRange.text"));
         spnTonnage.setToolTipText(I18N.getString("AdvAeroChassisView.spnTonnage.tooltip"));
         chkSail.setToolTipText(I18N.getString("AdvAeroChassisView.chkSail.tooltip"));
         cbBaseType.setToolTipText(I18N.getString("AdvAeroChassisView.cbBaseType.tooltip"));
-        primitiveLabel.putClientProperty(FlatClientProperties.STYLE_CLASS, "mini");
-        primitiveLabel.setEnabled(false);
-        primitiveLabel.setBorder(new EmptyBorder(0, 10, 4, 0));
         primitiveLabel.setToolTipText(I18N.getString("AdvAeroChassisView.primitiveInfo.tooltip"));
-        tonnageRangeLabel.putClientProperty(FlatClientProperties.STYLE_CLASS, "mini");
-        tonnageRangeLabel.setEnabled(false);
-        tonnageRangeLabel.setBorder(new EmptyBorder(0, 10, 4, 0));
         chkMilitary.setToolTipText(I18N.getString("AdvAeroChassisView.chkMilitary.tooltip"));
         chkLFBattery.setToolTipText(I18N.getString("AdvAeroChassisView.chkLFBattery.tooltip"));
-        spnRange.setToolTipText(I18N.getString("AdvAeroChassisView.spnRange.tooltip"));
         spnSI.setToolTipText(I18N.getString("AdvAeroChassisView.spnSI.tooltip"));
+        spnRange.setToolTipText(I18N.getString("AdvAeroChassisView.spnRange.tooltip"));
         chkModular.setToolTipText(I18N.getString("AdvAeroChassisView.chkModular.tooltip"));
-
-        setLayout(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
         String[] typeNames = I18N.getString("AdvAeroChassisView.cbBaseType.values").split(",");
         cbBaseType.setModel(new DefaultComboBoxModel<>(typeNames));
-
+        setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.EAST;
         gbc.insets = STANDARD_INSETS;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        gbc.gridy = 0;
-        add(createLabel(I18N,
+        gbc.gridx = 0;
+        add(createLabel(
+              I18N,
               "lblBaseType",
               "AdvAeroChassisView.cbBaseType.text",
-              "AdvAeroChassisView.cbBaseType.tooltip"), gbc);
-        add(cbBaseType, gbc);
-
-        gbc.gridy++;
-        add(new JLabel(), gbc);
-        add(primitiveLabel, gbc);
-
-        gbc.gridy++;
-        add(createLabel(I18N,
+              "AdvAeroChassisView.cbBaseType.tooltip"
+        ), gbc);
+        add(emptyPrimitiveLabel, gbc);
+        add(createLabel(
+              I18N,
               "lblTonnage",
               "AdvAeroChassisView.spnTonnage.text",
-              "AdvAeroChassisView.spnTonnage.tooltip"), gbc);
-        add(spnTonnage, gbc);
-
-        gbc.gridy++;
+              "AdvAeroChassisView.spnTonnage.tooltip"
+        ), gbc);
         add(new JLabel(), gbc);
-        add(tonnageRangeLabel, gbc);
-
-        gbc.gridy++;
-        add(createLabel(I18N, "lblSI", "AdvAeroChassisView.spnSI.text", "AdvAeroChassisView.spnSI.tooltip"), gbc);
-        add(spnSI, gbc);
-
-        gbc.gridy++;
-        add(Box.createVerticalStrut(4), gbc);
-
-        gbc.gridy++;
-        add(new JLabel(), gbc);
-        add(chkSail, gbc);
-
-        gbc.gridy++;
-        add(new JLabel(), gbc);
-        add(chkMilitary, gbc);
-
-        gbc.gridy++;
-        add(new JLabel(), gbc);
-        add(chkLFBattery, gbc);
-
-        gbc.gridy++;
+        add(createLabel(
+              I18N,
+              "lblSI",
+              "AdvAeroChassisView.spnSI.text",
+              "AdvAeroChassisView.spnSI.tooltip"
+        ), gbc);
         add(lblRange, gbc);
-        add(spnRange, gbc);
 
-        gbc.gridy++;
-        add(new JLabel(), gbc);
+        gbc.gridx++;
+        gbc.weightx = 1;
+        add(cbBaseType, gbc);
+        add(primitiveLabel, gbc);
+        add(spnTonnage, gbc);
+        add(tonnageRangeLabel, gbc);
+        add(spnSI, gbc);
+        add(spnRange, gbc);
+        add(chkSail, gbc);
+        add(chkMilitary, gbc);
+        add(chkLFBattery, gbc);
         add(chkModular, gbc);
 
         spnTonnage.addChangeListener(this);
@@ -239,6 +224,7 @@ public class WSChassisView extends BuildView implements ActionListener, ChangeLi
         cbBaseType.setSelectedIndex(baseType);
         cbBaseType.addActionListener(this);
         cbBaseType.setEnabled(!craft.isPrimitive());
+        emptyPrimitiveLabel.setVisible(craft.isPrimitive());
         primitiveLabel.setVisible(craft.isPrimitive());
 
         spnSIModel.setValue(craft.getOSI());

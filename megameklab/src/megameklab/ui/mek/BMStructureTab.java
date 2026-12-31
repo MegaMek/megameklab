@@ -41,7 +41,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
-import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -152,34 +151,24 @@ public class BMStructureTab extends ITab implements MekBuildListener, ArmorAlloc
         iconView.setFromEntity(getMek());
 
         JPanel leftPanel = new JPanel();
-        JPanel centerPanel = new JPanel();
+        JPanel midPanel = new JPanel();
         JPanel rightPanel = new JPanel();
         leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
-        centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
+        midPanel.setLayout(new BoxLayout(midPanel, BoxLayout.Y_AXIS));
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
 
         leftPanel.add(panBasicInfo);
-        leftPanel.add(Box.createVerticalStrut(11));
         leftPanel.add(iconView);
-        leftPanel.add(Box.createVerticalStrut(11));
         leftPanel.add(panChassis);
-        leftPanel.add(Box.createVerticalGlue());
 
-        centerPanel.add(panHeat);
-        centerPanel.add(Box.createVerticalStrut(11));
-        centerPanel.add(panMovement);
-        centerPanel.add(Box.createVerticalStrut(11));
-        centerPanel.add(panLAMFuel);
-        centerPanel.add(Box.createVerticalStrut(11));
-        centerPanel.add(panSummary);
-        centerPanel.add(Box.createVerticalGlue());
+        midPanel.add(panHeat);
+        midPanel.add(panMovement);
+        midPanel.add(panLAMFuel);
+        midPanel.add(panSummary);
 
         rightPanel.add(panArmor);
-        rightPanel.add(Box.createVerticalStrut(11));
         rightPanel.add(panPatchwork);
-        rightPanel.add(Box.createVerticalStrut(11));
         rightPanel.add(panArmorAllocation);
-        rightPanel.add(Box.createVerticalGlue());
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
@@ -191,7 +180,7 @@ public class BMStructureTab extends ITab implements MekBuildListener, ArmorAlloc
         gbc.insets = new Insets(5, 5, 5, 5);
         add(leftPanel, gbc);
         gbc.gridx = 1;
-        add(centerPanel, gbc);
+        add(midPanel, gbc);
         gbc.gridx = 2;
         add(rightPanel, gbc);
 

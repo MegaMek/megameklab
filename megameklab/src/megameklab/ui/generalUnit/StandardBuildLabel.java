@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2025-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -43,6 +43,7 @@ import megamek.client.ui.util.DisplayTextField;
  * BuildViews as a standard label class for input fields. It will align properly with JTextFields or even multi-line
  * TextPanes even if the alignment of the component in a GridBagLayout is set to NORTH.
  */
+@Deprecated(since = "0.51.02", forRemoval = true)
 public class StandardBuildLabel extends JLabel {
 
     private final DisplayTextField heightPrototype = new DisplayTextField("unimportant", 1);

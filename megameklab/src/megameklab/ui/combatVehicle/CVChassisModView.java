@@ -32,7 +32,8 @@
  */
 package megameklab.ui.combatVehicle;
 
-import java.awt.BorderLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.util.Comparator;
@@ -40,9 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
-import javax.swing.JPanel;
 
 import megamek.common.equipment.EquipmentType;
 import megamek.common.equipment.MiscType;
@@ -77,32 +76,34 @@ public class CVChassisModView extends BuildView implements ItemListener {
     }
 
     private void initUi() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
+
+        gbc.gridx = 0;
+        gbc.weightx = 1;
         for (EquipmentType equipment : EquipmentType.allTypes()) {
             if (equipment.hasFlag(MiscType.F_TANK_EQUIPMENT) && equipment.hasFlag(MiscType.F_CHASSIS_MODIFICATION)) {
                 JCheckBox cb = new JCheckBox(equipment.getShortName());
                 cb.setActionCommand(equipment.getInternalName());
                 cb.addItemListener(this);
                 checkboxMap.put(equipment, cb);
+                add(cb, gbc);
             }
         }
-        for (JCheckBox checkBox : checkboxMap.values()) {
-            panel.add(checkBox);
-        }
-        setLayout(new BorderLayout());
-        add(panel, BorderLayout.CENTER);
     }
 
     public void setFromEntity(Entity en) {
         for (EquipmentType equipment : checkboxMap.keySet()) {
             final JCheckBox cb = checkboxMap.get(equipment);
+            cb.setVisible(UnitUtil.isEntityEquipment(equipment, en));
             if (UnitUtil.isEntityEquipment(equipment, en) && techManager.isLegal(equipment)) {
-                cb.setVisible(true);
-                cb.setSelected(en.getMisc().stream().anyMatch(m -> m.getType().equals(equipment)));
                 cb.setEnabled(true);
+                cb.setSelected(en.getMisc().stream().anyMatch(m -> m.getType().equals(equipment)));
             } else {
-                cb.setVisible(false);
+                cb.setEnabled(false);
                 cb.setSelected(false);
                 en.removeMisc(equipment.getName());
             }
@@ -116,25 +117,25 @@ public class CVChassisModView extends BuildView implements ItemListener {
     public void refresh() {
         boolean hasFullyAmphibious = false;
         boolean hasLimitedAmphibious = false;
-        for (Map.Entry<EquipmentType, JCheckBox> e : checkboxMap.entrySet()) {
-            if (e.getValue().isSelected()) {
-                if (e.getKey().hasFlag(MiscType.F_FULLY_AMPHIBIOUS)) {
+        for (Map.Entry<EquipmentType, JCheckBox> equipment : checkboxMap.entrySet()) {
+            if (equipment.getValue().isSelected()) {
+                if (equipment.getKey().hasFlag(MiscType.F_FULLY_AMPHIBIOUS)) {
                     hasFullyAmphibious = true;
-                } else if (e.getKey().hasFlag(MiscType.F_LIMITED_AMPHIBIOUS)) {
+                } else if (equipment.getKey().hasFlag(MiscType.F_LIMITED_AMPHIBIOUS)) {
                     hasLimitedAmphibious = true;
                 }
             }
         }
-        for (Map.Entry<EquipmentType, JCheckBox> e : checkboxMap.entrySet()) {
-            if ((hasFullyAmphibious && e.getKey().hasFlag(MiscType.F_LIMITED_AMPHIBIOUS))
-                  || (hasLimitedAmphibious && e.getKey().hasFlag(MiscType.F_FULLY_AMPHIBIOUS))) {
-                if (e.getValue().isSelected()) {
-                    listeners.forEach(l -> l.setChassisMod(e.getKey(), false));
+        if (hasFullyAmphibious || hasLimitedAmphibious) {
+            for (Map.Entry<EquipmentType, JCheckBox> e : checkboxMap.entrySet()) {
+                if ((hasFullyAmphibious && e.getKey().hasFlag(MiscType.F_LIMITED_AMPHIBIOUS))
+                      || (hasLimitedAmphibious && e.getKey().hasFlag(MiscType.F_FULLY_AMPHIBIOUS))) {
+                    if (e.getValue().isSelected()) {
+                        listeners.forEach(l -> l.setChassisMod(e.getKey(), false));
+                    }
+                    e.getValue().setSelected(false);
+                    e.getValue().setEnabled(false);
                 }
-                e.getValue().setSelected(false);
-                e.getValue().setEnabled(false);
-            } else {
-                e.getValue().setEnabled(true);
             }
         }
     }
