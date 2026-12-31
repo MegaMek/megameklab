@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2022-2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2022-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -34,20 +34,19 @@ package megameklab.ui.mek;
 
 import static megamek.common.equipment.EquipmentTypeLookup.LAM_FUEL_TANK;
 
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
-import javax.swing.border.EmptyBorder;
+import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
+import megamek.client.ui.util.DisplayTextField;
 import megamek.common.units.Entity;
 import megamek.common.equipment.EquipmentType;
 import megamek.common.units.LandAirMek;
@@ -71,10 +70,10 @@ public class BMLAMFuelView extends IView implements ChangeListener {
 
     private final List<MekBuildListener> listeners = new CopyOnWriteArrayList<>();
 
-    private final ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
+    private final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
     private final SpinnerNumberModel fuelTonsSpnModel = new SpinnerNumberModel(0, 0, 84, 1);
     private final JSpinner fuelTonsSpn = new JSpinner(fuelTonsSpnModel);
-    private final JLabel totalFuelPointsLabel = new JLabel();
+    private final DisplayTextField txtFuelPoints = new DisplayTextField();
 
     public BMLAMFuelView(EntitySource entitySource) {
         super(entitySource);
@@ -82,25 +81,35 @@ public class BMLAMFuelView extends IView implements ChangeListener {
     }
 
     private void initUI() {
-        setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
+        setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
 
-        fuelTonsSpn.setToolTipText(resourceMap.getString("BMLAMFuelView.lblFuelPoints.tooltip"));
+        gbc.gridx = 0;
+        add(createLabel(
+              I18N,
+              "lblFuelMass",
+              "FuelView.lblFuelMass.text",
+              "FuelView.lblFuelMass.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblFuelPoints",
+              "FuelView.lblFuelPoints.text",
+              "FuelView.lblFuelPoints.tooltip"
+        ), gbc);
+
+        gbc.gridx++;
+        gbc.weightx = 1;
+        add(fuelTonsSpn, gbc);
+        add(txtFuelPoints, gbc);
+
+        fuelTonsSpn.setToolTipText(I18N.getString("FuelView.lblFuelMass.tooltip"));
         fuelTonsSpn.addChangeListener(this);
-
-        Box fuelRangePanel = Box.createHorizontalBox();
-        fuelRangePanel.add(Box.createHorizontalStrut(10));
-        fuelRangePanel.add(new JLabel(resourceMap.getString("BMLAMFuelView.spnFuel.text")));
-        fuelRangePanel.add(Box.createHorizontalStrut(10));
-        fuelRangePanel.add(fuelTonsSpn);
-        fuelRangePanel.add(new JLabel(" tons"));
-        fuelRangePanel.add(Box.createHorizontalStrut(10));
-        fuelRangePanel.setBorder(new EmptyBorder(0, 0, 10, 0));
-        JPanel totalPointsPanel = new JPanel();
-        totalPointsPanel.add(totalFuelPointsLabel);
-
-        add(fuelRangePanel);
-        add(totalPointsPanel);
-        add(Box.createVerticalStrut(5));
+        txtFuelPoints.setToolTipText(I18N.getString("FuelView.lblFuelPoints.tooltip"));
+        txtFuelPoints.setHorizontalAlignment(SwingConstants.RIGHT);
     }
 
     public void setFromEntity(Mek mek) {
@@ -120,8 +129,7 @@ public class BMLAMFuelView extends IView implements ChangeListener {
     }
 
     private void updateFuelPointsLabel() {
-        totalFuelPointsLabel.setText(resourceMap.getString("BMLAMFuelView.totalFuelLabel.text")
-              + (80 * (1 + fuelTanks(getMek()))));
+        txtFuelPoints.setText(String.valueOf(80 * (1 + fuelTanks(getMek()))));
     }
 
     @Override

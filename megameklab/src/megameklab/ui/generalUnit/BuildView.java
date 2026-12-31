@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2017-2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2017-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -69,7 +69,7 @@ public abstract class BuildView extends JPanel {
     }
 
     public JLabel createLabel(String name, String text, @Nullable String toolTipText) {
-        JLabel label = new JLabel(text + " ", SwingConstants.RIGHT);
+        JLabel label = new JLabel(text, SwingConstants.RIGHT);
         label.setToolTipText(toolTipText);
         if (!name.isBlank()) {
             label.setName(name);

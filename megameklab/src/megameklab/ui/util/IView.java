@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008-2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2008-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -33,14 +33,13 @@
 
 package megameklab.ui.util;
 
-import javax.swing.JPanel;
-
 import megamek.common.battleArmor.BattleArmor;
 import megamek.common.equipment.GunEmplacement;
 import megamek.common.units.*;
 import megameklab.ui.EntitySource;
+import megameklab.ui.generalUnit.BuildView;
 
-public class IView extends JPanel {
+public class IView extends BuildView {
 
     protected EntitySource eSource;
 

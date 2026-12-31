@@ -49,11 +49,9 @@ import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 
 import megamek.client.ui.util.DisplayTextField;
-import megamek.common.equipment.ArmorType;
 import megamek.common.interfaces.ITechManager;
 import megamek.common.units.*;
 import megamek.common.verifier.TestEntity;
-import megamek.common.verifier.TestSupportVehicle;
 import megameklab.ui.generalUnit.ArmorLocationView.ArmorLocationListener;
 import megameklab.ui.listeners.ArmorAllocationListener;
 import megameklab.util.UnitUtil;
@@ -137,14 +135,11 @@ public class ArmorAllocationView extends BuildView implements ArmorLocationListe
     private final JLabel lblWasted = new JLabel(I18N.getString("ArmorAllocationView.txtWasted.text"),
           SwingConstants.RIGHT);
     private final JTextField txtWasted = new DisplayTextField();
-    private final JTextField txtPointsPerTon = new DisplayTextField();
     private final JButton btnAutoAllocate = new JButton(I18N.getString("ArmorAllocationView.btnAutoAllocate.text"));
-    private final JLabel lblPointsPerTon = new JLabel(I18N.getString("ArmorAllocationView.txtPointsPerTon.text"),
-          SwingConstants.RIGHT);
 
     private long entityType;
     private boolean showPatchwork = false;
-    private String tooltipFormat;
+    private final String tooltipFormat = I18N.getString("ArmorAllocationView.locationTooltip.format");
 
     public ArmorAllocationView(ITechManager techManager, long entityType) {
         this.entityType = entityType;
@@ -152,52 +147,40 @@ public class ArmorAllocationView extends BuildView implements ArmorLocationListe
     }
 
     private void initUI() {
-        tooltipFormat = I18N.getString("ArmorAllocationView.locationTooltip.format");
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
         gbc.insets = STANDARD_INSETS;
 
+        gbc.gridx = 0;
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
         panLocations.setLayout(new GridBagLayout());
-        gbc.gridy = 0;
-        gbc.gridwidth = GridBagConstraints.REMAINDER;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
         add(panLocations, gbc);
-        gbc.gridwidth = 1;
-
         updateLayout();
-        gbc.gridy++;
-
+        gbc.gridwidth = 1;
+        add(new JLabel(), gbc);
         add(lblUnallocated, gbc);
-        add(txtUnallocated, gbc);
-
-        gbc.gridy++;
         add(new JLabel(I18N.getString("ArmorAllocationView.txtAllocated.text"), SwingConstants.RIGHT), gbc);
-        add(txtAllocated, gbc);
-
-        gbc.gridy++;
         add(lblTotal, gbc);
-        add(txtTotal, gbc);
-
-        gbc.gridy++;
         add(new JLabel(I18N.getString("ArmorAllocationView.txtMaxPossible.text"), SwingConstants.RIGHT), gbc);
-        add(txtMaxPossible, gbc);
-
-        gbc.gridy++;
         add(lblWasted, gbc);
+
+        gbc.gridx++;
+        gbc.gridy = 1;
+        gbc.weightx = 1;
+        add(new JLabel(I18N.getString("ArmorAllocationView.armorPoints.text"), SwingConstants.CENTER), gbc);
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        txtUnallocated.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtUnallocated, gbc);
+        txtAllocated.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtAllocated, gbc);
+        txtTotal.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtTotal, gbc);
+        txtMaxPossible.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtMaxPossible, gbc);
+        txtWasted.setHorizontalAlignment(SwingConstants.RIGHT);
         add(txtWasted, gbc);
-
-        gbc.gridy++;
-        add(lblPointsPerTon, gbc);
-        txtPointsPerTon.setToolTipText(I18N.getString("ArmorAllocationView.txtPointsPerTon.tooltip"));
-        add(txtPointsPerTon, gbc);
-
-        gbc.gridy++;
-        gbc.gridwidth = GridBagConstraints.REMAINDER;
-        gbc.anchor = GridBagConstraints.CENTER;
-        add(Box.createVerticalStrut(10), gbc);
-
-        gbc.gridy++;
-        gbc.fill = GridBagConstraints.NONE;
         add(btnAutoAllocate, gbc);
         btnAutoAllocate.addActionListener(e -> listeners.forEach(ArmorAllocationListener::autoAllocateArmor));
     }
@@ -258,8 +241,6 @@ public class ArmorAllocationView extends BuildView implements ArmorLocationListe
             availableArmorPoints = Math.min(raw, maxArmorPoints);
         }
         btnAutoAllocate.setVisible(!showPatchwork);
-        txtPointsPerTon.setVisible(!showPatchwork);
-        lblPointsPerTon.setVisible(!showPatchwork);
         int wastedPoints = Math.max(0, raw - availableArmorPoints);
         txtUnallocated.setText(Integer.toString(availableArmorPoints - allocatedPoints));
         lblUnallocated.setVisible(!showPatchwork);
@@ -277,21 +258,6 @@ public class ArmorAllocationView extends BuildView implements ArmorLocationListe
         txtWasted.setText(String.valueOf(wastedPoints));
         lblWasted.setVisible(!showPatchwork);
         txtWasted.setVisible(!showPatchwork);
-        if (en.hasPatchworkArmor()) {
-            txtPointsPerTon.setText("-");
-        } else if (en.getWeightClass() == EntityWeightClass.WEIGHT_SMALL_SUPPORT) {
-            txtPointsPerTon.setText(String.format("%d", (int) (TestSupportVehicle.armorWeightPerPoint(en) * 1000)));
-            lblPointsPerTon.setText(I18N.getString("ArmorAllocationView.txtKgPerPoint.text"));
-            txtPointsPerTon.setToolTipText(I18N.getString("ArmorAllocationView.txtKgPerPoint.tooltip"));
-        } else if (en instanceof ProtoMek) {
-            txtPointsPerTon.setText(String.format("%d", (int) (ArmorType.forEntity(en).getWeightPerPoint() * 1000)));
-            lblPointsPerTon.setText(I18N.getString("ArmorAllocationView.txtKgPerPoint.text"));
-            txtPointsPerTon.setToolTipText(I18N.getString("ArmorAllocationView.txtKgPerPoint.tooltip"));
-        } else {
-            txtPointsPerTon.setText(String.format("%3.2f", UnitUtil.getArmorPointsPerTon(en)));
-            lblPointsPerTon.setText(I18N.getString("ArmorAllocationView.txtPointsPerTon.text"));
-            txtPointsPerTon.setToolTipText(I18N.getString("ArmorAllocationView.txtPointsPerTon.tooltip"));
-        }
     }
 
     private void updateLayout() {

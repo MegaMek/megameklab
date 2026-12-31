@@ -44,7 +44,6 @@ import megamek.common.units.ConstructionUtil;
 import megamek.common.verifier.TestBattleArmor;
 import megamek.logging.MMLogger;
 import megameklab.ui.EntitySource;
-import megameklab.ui.generalUnit.BuildView;
 import megameklab.ui.util.CustomComboBox;
 import megameklab.ui.util.IView;
 import megameklab.ui.util.RefreshListener;
@@ -52,6 +51,7 @@ import megameklab.util.UnitUtil;
 
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
+import java.awt.Component;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
@@ -79,6 +79,7 @@ public class BAManipulatorView extends IView {
     private final CustomComboBox<String> leftManipulatorSelect = new CustomComboBox<>(this::manipulatorDisplayName);
     private final CustomComboBox<String> rightManipulatorSelect = new CustomComboBox<>(this::manipulatorDisplayName);
 
+    private final Component cargoLifterVerticalStrut = Box.createVerticalStrut(10);
     private final SpinnerNumberModel cargoLifterCapacityModel = new SpinnerNumberModel(0.5, 0.5, 80, 0.5);
     private final JSpinner cargoLifterCapacity = new JSpinner(cargoLifterCapacityModel);
     private final JLabel lblSize = createLabel(I18N.getString("BAManipulatorView.cargoCapacity"));
@@ -95,10 +96,11 @@ public class BAManipulatorView extends IView {
 
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridy = 0;
-        gbc.insets = BuildView.STANDARD_INSETS;
         gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
 
+        gbc.gridy = 0;
         add(createLabel(I18N.getString("BAManipulatorView.leftArm")), gbc);
         add(leftManipulatorSelect, gbc);
 
@@ -118,7 +120,7 @@ public class BAManipulatorView extends IView {
         add(rightModularSelector, gbc);
 
         gbc.gridy++;
-        add(Box.createVerticalStrut(10), gbc);
+        add(cargoLifterVerticalStrut, gbc);
 
         gbc.gridy++;
         add(lblSize, gbc);
@@ -192,6 +194,7 @@ public class BAManipulatorView extends IView {
                 } else {
                     cargoLifterCapacity.setVisible(false);
                 }
+                cargoLifterVerticalStrut.setVisible(cargoLifterCapacity.isVisible());
                 lblSize.setVisible(cargoLifterCapacity.isVisible());
             }
 

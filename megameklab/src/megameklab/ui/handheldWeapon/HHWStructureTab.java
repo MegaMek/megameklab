@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2025-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -98,20 +98,17 @@ public class HHWStructureTab extends ITab implements HHWBuildListener, BuildList
         );
         panIcon = new IconView();
 
-
         panBasicInfo.setFromEntity(getEntity());
         panChassisView.setFromEntity(getEntity());
         panIcon.setFromEntity(getEntity());
 
-        JPanel leftPanel = new JPanel(), centerPanel = new JPanel(), rightPanel = new JPanel();
+        JPanel leftPanel = new JPanel(), rightPanel = new JPanel();
         leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
-        centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
 
         leftPanel.add(panBasicInfo);
+        leftPanel.add(panIcon);
         leftPanel.add(panChassisView);
-
-        centerPanel.add(panIcon);
 
         rightPanel.add(panEquipmentView);
         rightPanel.add(panSummary);
@@ -126,9 +123,6 @@ public class HHWStructureTab extends ITab implements HHWBuildListener, BuildList
         gbc.insets = new Insets(5, 5, 5, 5);
         masterPanel.add(leftPanel, gbc);
         gbc.gridx = 1;
-        gbc.gridy = 0;
-        masterPanel.add(centerPanel, gbc);
-        gbc.gridx = 2;
         gbc.gridy = 0;
         masterPanel.add(rightPanel, gbc);
 

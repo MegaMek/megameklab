@@ -32,7 +32,6 @@
  */
 package megameklab.ui.protoMek;
 
-import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -42,7 +41,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
-import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -99,18 +97,15 @@ public class PMStructureTab extends ITab implements ProtoMekBuildListener, Armor
     private IconView iconView;
 
     RefreshListener refresh = null;
-    JPanel masterPanel;
 
     public PMStructureTab(EntitySource eSource) {
         super(eSource);
-        setLayout(new BorderLayout());
         setUpPanels();
-        this.add(masterPanel, BorderLayout.CENTER);
         refresh();
     }
 
     private void setUpPanels() {
-        masterPanel = new JPanel(new GridBagLayout());
+        setLayout(new GridBagLayout());
         panBasicInfo = new BasicInfoView(getProtoMek().getConstructionTechAdvancement());
         panChassis = new PMChassisView(panBasicInfo);
         panArmor = new BAProtoArmorView(panBasicInfo);
@@ -130,8 +125,6 @@ public class PMStructureTab extends ITab implements ProtoMekBuildListener, Armor
               new MiscEquipmentSummaryItem(),
               new MyomerEnhancementSummaryItem());
 
-        GridBagConstraints gbc;
-
         panBasicInfo.setFromEntity(getProtoMek());
         panChassis.setFromEntity(getProtoMek());
         panArmor.setFromEntity(getProtoMek());
@@ -147,21 +140,16 @@ public class PMStructureTab extends ITab implements ProtoMekBuildListener, Armor
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
 
         leftPanel.add(panBasicInfo);
-        leftPanel.add(Box.createVerticalStrut(11));
         leftPanel.add(iconView);
-        leftPanel.add(Box.createVerticalStrut(11));
         leftPanel.add(panChassis);
-        leftPanel.add(Box.createGlue());
 
-        centerPanel.add(panArmor);
         centerPanel.add(panMovement);
         centerPanel.add(panSummary);
-        centerPanel.add(Box.createVerticalGlue());
 
+        rightPanel.add(panArmor);
         rightPanel.add(panArmorAllocation);
-        rightPanel.add(Box.createVerticalGlue());
 
-        gbc = new GridBagConstraints();
+        GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.fill = java.awt.GridBagConstraints.NONE;
@@ -169,11 +157,11 @@ public class PMStructureTab extends ITab implements ProtoMekBuildListener, Armor
         gbc.weighty = 1.0;
         gbc.anchor = GridBagConstraints.NORTHWEST;
         gbc.insets = new Insets(5, 5, 5, 5);
-        masterPanel.add(leftPanel, gbc);
+        add(leftPanel, gbc);
         gbc.gridx = 1;
-        masterPanel.add(centerPanel, gbc);
+        add(centerPanel, gbc);
         gbc.gridx = 2;
-        masterPanel.add(rightPanel, gbc);
+        add(rightPanel, gbc);
 
         panBasicInfo.setBorder(BorderFactory.createTitledBorder("Basic Information"));
         panChassis.setBorder(BorderFactory.createTitledBorder("Chassis"));

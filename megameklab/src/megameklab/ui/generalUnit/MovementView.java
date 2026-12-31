@@ -112,18 +112,30 @@ public class MovementView extends BuildView implements ActionListener, ChangeLis
     private final JLabel lblWalk = createLabel("lblWalk", "");
     private final JLabel lblRun = createLabel("lblRun", "");
     private final JLabel lblJump = createLabel("lblJump", "");
-    private final JLabel lblJumpType = createLabel("lblJumpType", "");
+    private final JLabel lblJumpType = createLabel(
+          I18N,
+          "lblJumpType",
+          "MovementView.lblJumpType.text",
+          "MovementView.lblJumpType.tooltip"
+    );
 
     private final JTextField txtRunBase = new JTextField();
     private final JTextField txtWalkFinal = new DisplayTextField();
     private final JTextField txtRunFinal = new DisplayTextField();
     private final JTextField txtJumpFinal = new DisplayTextField();
-    private final JLabel lblMekMechanicalJumpMP = new JLabel(I18N.getString("MovementView.MMJB"));
+    private final JLabel lblMekMechanicalJumpMP = createLabel(
+          I18N,
+          "lblMekMechanicalJumpMP",
+          "MovementView.lblMekMechanicalJumpMP.text",
+          "MovementView.lblMekMechanicalJumpMP.tooltip"
+    );
     private final SpinnerNumberModel spnMekMechanicalJumpModel = new SpinnerNumberModel(0, 0, null, 1);
     private final JSpinner spnMekMechanicalJumpMP = new JSpinner(spnMekMechanicalJumpModel);
-
-    private final JLabel wsStationKeepingInfo =
-          new SmallFontHelpTextLabel(I18N.getString("MovementView.stationKeepingInfo"));
+    private final JLabel emptyWarshipStationKeeping = new JLabel();
+    private final JLabel wsStationKeepingInfo = new SmallFontHelpTextLabel(
+          I18N.getString("MovementView.stationKeepingInfo"),
+          SwingConstants.CENTER
+    );
 
     private final ITechManager techManager;
     private long etype;
@@ -144,58 +156,71 @@ public class MovementView extends BuildView implements ActionListener, ChangeLis
 
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
         gbc.insets = STANDARD_INSETS;
 
         gbc.gridy = 0;
         add(new JLabel());
-        add(new JLabel(I18N.getString("MovementView.lblBase.text")), gbc);
-        add(new JLabel(I18N.getString("MovementView.lblFinal.text")), gbc);
+        gbc.weightx = 1;
+        add(new JLabel(I18N.getString("MovementView.lblBase.text"), SwingConstants.CENTER), gbc);
+        add(new JLabel(I18N.getString("MovementView.lblFinal.text"), SwingConstants.CENTER), gbc);
 
-        gbc.anchor = GridBagConstraints.EAST;
         gbc.gridy++;
+        gbc.weightx = 0;
         add(lblWalk, gbc);
-        gbc.fill = GridBagConstraints.NONE;
+        gbc.weightx = 1;
         spnWalk.setToolTipText(I18N.getString("MovementView.spnWalk.tooltip"));
         add(spnWalk, gbc);
+        spnWalk.addChangeListener(this);
         txtWalkFinal.setToolTipText(I18N.getString("MovementView.txtWalkFinal.tooltip"));
         add(txtWalkFinal, gbc);
-        spnWalk.addChangeListener(this);
 
         gbc.gridy++;
-        gbc.gridwidth = 3;
+        gbc.weightx = 0;
+        add(emptyWarshipStationKeeping, gbc);
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
+        gbc.weightx = 1;
         add(wsStationKeepingInfo, gbc);
-        gbc.gridwidth = 1;
 
         gbc.gridy++;
+        gbc.gridwidth = 1;
+        gbc.weightx = 0;
         add(lblRun, gbc);
+        gbc.weightx = 1;
         txtRunBase.setToolTipText(I18N.getString("MovementView.txtRunBase.tooltip"));
         add(txtRunBase, gbc);
         txtRunFinal.setToolTipText(I18N.getString("MovementView.txtRunFinal.tooltip"));
         add(txtRunFinal, gbc);
 
         gbc.gridy++;
+        gbc.weightx = 0;
         add(lblJump, gbc);
+        gbc.weightx = 1;
         spnJump.setToolTipText(I18N.getString("MovementView.spnJump.tooltip"));
         add(spnJump, gbc);
+        spnJump.addChangeListener(this);
         txtJumpFinal.setToolTipText(I18N.getString("MovementView.txtJumpFinal.tooltip"));
         add(txtJumpFinal, gbc);
-        spnJump.addChangeListener(this);
 
-        lblJumpType.setText(I18N.getString("MovementView.cbJumpType.text"));
-        cbJumpType.setNullValue(I18N.getString("MovementView.cbJumpType.null"));
         gbc.gridy++;
+        gbc.weightx = 0;
         add(lblJumpType, gbc);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        cbJumpType.setToolTipText(I18N.getString("MovementView.cbJumpType.tooltip"));
-        gbc.gridwidth = 2;
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
+        gbc.weightx = 1;
+        cbJumpType.setNullValue(I18N.getString("MovementView.lblJumpType.none"));
+        cbJumpType.setToolTipText(I18N.getString("MovementView.lblJumpType.tooltip"));
         add(cbJumpType, gbc);
-        gbc.gridwidth = 1;
         cbJumpType.addActionListener(this);
         cbJumpType.setPrototypeDisplayValue(CB_SIZE_EQUIPMENT);
 
         gbc.gridy++;
+        gbc.gridwidth = 1;
+        gbc.weightx = 0;
         add(lblMekMechanicalJumpMP, gbc);
-        spnMekMechanicalJumpMP.setToolTipText(I18N.getString("MovementView.spnJump.tooltip"));
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
+        gbc.weightx = 1;
+        spnMekMechanicalJumpMP.setToolTipText(I18N.getString("MovementView.lblMekMechanicalJumpMP.tooltip"));
         add(spnMekMechanicalJumpMP, gbc);
         spnMekMechanicalJumpMP.addChangeListener(this);
 
@@ -353,14 +378,17 @@ public class MovementView extends BuildView implements ActionListener, ChangeLis
         txtRunFinal.setVisible(showRun);
         lblJump.setText(jumpNames[jumpLabelIndex]);
         lblJump.setVisible(showJump);
+        lblJump.setEnabled((null == maxJump) || (maxJump > 0));
         spnJump.setVisible(showJump);
-        txtJumpFinal.setVisible(showJump);
-        lblJumpType.setVisible(showJumpType);
-        cbJumpType.setVisible(showJumpType);
         spnJump.setEnabled((null == maxJump) || (maxJump > 0));
+        txtJumpFinal.setVisible(showJump);
+        txtJumpFinal.setEnabled((null == maxJump) || (maxJump > 0));
+        lblJumpType.setVisible(showJumpType);
+        lblJumpType.setEnabled((null == maxJump) || (maxJump > 0));
+        cbJumpType.setVisible(showJumpType);
         cbJumpType.setEnabled((null == maxJump) || (maxJump > 0));
-        spnMekMechanicalJumpMP.setVisible(en.isMek());
         lblMekMechanicalJumpMP.setVisible(en.isMek());
+        spnMekMechanicalJumpMP.setVisible(en.isMek());
         // adapt the Mek Mechanical Jump Booster MP value to the equipment size
         spnMekMechanicalJumpMP.removeChangeListener(this);
         Optional<MiscMounted> mekMechanicalJumpBooster = en.getMisc().stream()
@@ -385,6 +413,7 @@ public class MovementView extends BuildView implements ActionListener, ChangeLis
             txtRunBase.setEnabled(!jumpship.hasStationKeepingDrive());
             txtRunFinal.setEnabled(!jumpship.hasStationKeepingDrive());
         }
+        emptyWarshipStationKeeping.setVisible(en instanceof Warship);
         wsStationKeepingInfo.setVisible(en instanceof Warship);
     }
 
@@ -401,14 +430,20 @@ public class MovementView extends BuildView implements ActionListener, ChangeLis
             cbJumpType.setSelectedItem(prev);
             cbJumpType.addActionListener(this);
             if (cbJumpType.getModel().getSize() > 0) {
+                lblJump.setEnabled(true);
                 spnJump.setEnabled(true);
+                txtJumpFinal.setEnabled(true);
+                lblJumpType.setEnabled(true);
                 cbJumpType.setEnabled(true);
                 if ((cbJumpType.getSelectedIndex() < 0)
                       || !Objects.equals(cbJumpType.getSelectedItem(), prev)) {
                     cbJumpType.setSelectedIndex(0);
                 }
             } else {
+                lblJump.setEnabled(false);
                 spnJump.setEnabled(false);
+                txtJumpFinal.setEnabled(false);
+                lblJumpType.setEnabled(false);
                 cbJumpType.setEnabled(false);
             }
         }

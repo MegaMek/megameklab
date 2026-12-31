@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.concurrent.CopyOnWriteArrayList;
+import javax.swing.Box;
 import javax.swing.JLabel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
@@ -45,6 +46,7 @@ import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
+import megamek.client.ui.util.DisplayTextField;
 import megamek.common.bays.Bay;
 import megamek.common.bays.CrewQuartersCargoBay;
 import megamek.common.bays.EjectionSeatCargoBay;
@@ -65,6 +67,7 @@ import megameklab.ui.listeners.SVBuildListener;
  * Panel for adding crew seating and optional quarters
  */
 public class SVCrewView extends BuildView implements ChangeListener {
+    private final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
 
     private final List<SVBuildListener> listeners = new CopyOnWriteArrayList<>();
 
@@ -76,43 +79,96 @@ public class SVCrewView extends BuildView implements ChangeListener {
         listeners.remove(l);
     }
 
-    private final JLabel txtReqBaseCrew = new JLabel();
-    private final JLabel txtReqGunners = new JLabel();
-    private final JLabel txtReqOther = new JLabel();
-    private final JLabel txtReqOfficers = new JLabel();
-    private final JLabel txtTotalMinCrew = new JLabel();
-    private final JLabel lblSeatingHeader = new JLabel();
-    private final JLabel lblPodSeating = new JLabel();
-    private final JLabel lblPodQuarters = new JLabel();
+    private final DisplayTextField txtReqBaseCrew = new DisplayTextField();
+    private final DisplayTextField txtReqGunners = new DisplayTextField();
+    private final DisplayTextField txtReqOther = new DisplayTextField();
+    private final DisplayTextField txtReqOfficers = new DisplayTextField();
+    private final DisplayTextField txtTotalMinCrew = new DisplayTextField();
+    private final JLabel lblSeatingHeader = new JLabel(
+          I18N.getString("SVCrewView.lblSeatingHeader.extraSeats"),
+          SwingConstants.RIGHT
+    );
+    private final JLabel lblPodSeating =  new JLabel(
+          I18N.getString("SVCrewView.lblPod.text"),
+          SwingConstants.CENTER
+    );
+    private final JLabel lblFixedQuarters = new JLabel(
+          I18N.getString("SVCrewView.lblFixed.text"),
+          SwingConstants.CENTER
+    );
+    private final JLabel lblPodQuarters = new JLabel(
+          I18N.getString("SVCrewView.lblPod.text"),
+          SwingConstants.CENTER
+    );
+    private final JLabel lblQuartersWeight = new JLabel(
+          I18N.getString("SVCrewView.lblQuartersWeight.text"),
+          SwingConstants.CENTER
+    );
+    private final JLabel lblQuartersSlots = new JLabel(
+          I18N.getString("SVCrewView.lblQuartersSlots.text"),
+          SwingConstants.CENTER
+    );
 
     private final JSpinner spnStandardSeats = new JSpinner(new SpinnerNumberModel(0, 0, null, 1));
     private final JSpinner spnStandardSeatsPod = new JSpinner(new SpinnerNumberModel(0, 0, null, 1));
-    private final JLabel txtStdSeatWeight = new JLabel("", SwingConstants.CENTER);
+    private final DisplayTextField txtStdSeatWeight = new DisplayTextField();
     private final JSpinner spnPillionSeats = new JSpinner(new SpinnerNumberModel(0, 0, null, 1));
     private final JSpinner spnPillionSeatsPod = new JSpinner(new SpinnerNumberModel(0, 0, null, 1));
-    private final JLabel txtPillionWeight = new JLabel("", SwingConstants.CENTER);
+    private final DisplayTextField txtPillionWeight = new DisplayTextField();
+    private final JLabel lblEjectionSeats = createLabel(
+          I18N,
+          "lblEjectionSeats",
+          "SVCrewView.spnEjectionSeats.text",
+          "SVCrewView.spnEjectionSeats.tooltip"
+    );
     private final JSpinner spnEjectionSeats = new JSpinner(new SpinnerNumberModel(0, 0, null, 1));
     private final JSpinner spnEjectionSeatsPod = new JSpinner(new SpinnerNumberModel(0, 0, null, 1));
-    private final JLabel txtEjectionWeight = new JLabel("", SwingConstants.CENTER);
+    private final DisplayTextField txtEjectionWeight = new DisplayTextField();
 
+    private final JLabel lblQuarters = new JLabel(
+          I18N.getString("SVCrewView.lblQuarters.text"),
+          SwingConstants.RIGHT
+    );
+    private final JLabel lblFirstClass = createLabel(
+          I18N,
+          "lblFirstClass",
+          "SVCrewView.spnFirstClass.text",
+          "SVCrewView.spnFirstClass.tooltip"
+    );
     private final JSpinner spnFirstClass = new JSpinner(new SpinnerNumberModel(0, 0, null, 1));
     private final JSpinner spnFirstClassPod = new JSpinner(new SpinnerNumberModel(0, 0, null, 1));
-    private final JLabel txtFirstClassWeight = new JLabel("", SwingConstants.CENTER);
-    private final JLabel txtFirstClassSlots = new JLabel("", SwingConstants.CENTER);
+    private final DisplayTextField txtFirstClassWeight = new DisplayTextField();
+    private final DisplayTextField txtFirstClassSlots = new DisplayTextField();
+    private final JLabel lblSecondClass = createLabel(
+          I18N,
+          "lblSecondClass",
+          "SVCrewView.spnSecondClass.text",
+          "SVCrewView.spnSecondClass.tooltip"
+    );
     private final JSpinner spnSecondClass = new JSpinner(new SpinnerNumberModel(0, 0, null, 1));
     private final JSpinner spnSecondClassPod = new JSpinner(new SpinnerNumberModel(0, 0, null, 1));
-    private final JLabel txtSecondClassWeight = new JLabel("", SwingConstants.CENTER);
-    private final JLabel txtSecondClassSlots = new JLabel("", SwingConstants.CENTER);
+    private final DisplayTextField txtSecondClassWeight = new DisplayTextField();
+    private final DisplayTextField txtSecondClassSlots = new DisplayTextField();
+    private final JLabel lblCrewQuarters = createLabel(
+          I18N,
+          "lblCrewQuarters",
+          "SVCrewView.spnCrewQuarters.text",
+          "SVCrewView.spnCrewQuarters.tooltip"
+    );
     private final JSpinner spnCrewQuarters = new JSpinner(new SpinnerNumberModel(0, 0, null, 1));
     private final JSpinner spnCrewQuartersPod = new JSpinner(new SpinnerNumberModel(0, 0, null, 1));
-    private final JLabel txtCrewQuartersWeight = new JLabel("", SwingConstants.CENTER);
-    private final JLabel txtCrewQuartersSlots = new JLabel("", SwingConstants.CENTER);
+    private final DisplayTextField txtCrewQuartersWeight = new DisplayTextField();
+    private final DisplayTextField txtCrewQuartersSlots = new DisplayTextField();
+    private final JLabel lblSteerage = createLabel(
+          I18N,
+          "lblSteerage",
+          "SVCrewView.spnSteerage.text",
+          "SVCrewView.spnSteerage.tooltip"
+    );
     private final JSpinner spnSteerage = new JSpinner(new SpinnerNumberModel(0, 0, null, 1));
     private final JSpinner spnSteeragePod = new JSpinner(new SpinnerNumberModel(0, 0, null, 1));
-    private final JLabel txtSteerageWeight = new JLabel("", SwingConstants.CENTER);
-    private final JLabel txtSteerageSlots = new JLabel("", SwingConstants.CENTER);
-
-    private final ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
+    private final DisplayTextField txtSteerageWeight = new DisplayTextField();
+    private final DisplayTextField txtSteerageSlots = new DisplayTextField();
 
     public SVCrewView() {
         initUi();
@@ -121,220 +177,163 @@ public class SVCrewView extends BuildView implements ChangeListener {
     private void initUi() {
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
 
         gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = GridBagConstraints.REMAINDER;
-        add(createLabel(resourceMap, "lblMinimumCrew", "SVCrewView.lblMinimumCrew.text"), gbc);
+        add(new JLabel(I18N.getString("SVCrewView.lblMinimumCrew.text"), SwingConstants.RIGHT), gbc);
+        add(createLabel(
+              I18N,
+              "lblReqBaseCrew",
+              "SVCrewView.lblReqBaseCrew.text",
+              "SVCrewView.lblReqBaseCrew.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblReqGunners",
+              "SVCrewView.lblReqGunners.text",
+              "SVCrewView.lblReqGunners.tooltip"
+        ), gbc);
+        add(lblSeatingHeader, gbc);
+        add(createLabel(
+              I18N,
+              "lblStandardSeats",
+              "SVCrewView.spnStandardSeats.text",
+              "SVCrewView.spnStandardSeats.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblPillionSeats",
+              "SVCrewView.spnPillionSeats.text",
+              "SVCrewView.spnPillionSeats.tooltip"
+        ), gbc);
+        add(lblEjectionSeats, gbc);
+        add(Box.createVerticalStrut(8), gbc);
+        add(lblQuarters, gbc);
+        add(lblFirstClass, gbc);
+        add(lblCrewQuarters, gbc);
+        add(lblSecondClass, gbc);
+        add(lblSteerage, gbc);
 
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        add(createLabel(resourceMap, "lblReqBaseCrew", "SVCrewView.txtReqBaseCrew.text",
-              "SVCrewView.txtReqBaseCrew.tooltip"), gbc);
-        gbc.gridwidth = 1;
-        gbc.gridx = 2;
+        gbc.gridx++;
+        gbc.weightx = 1;
+        add(new JLabel(), gbc);
+        txtReqBaseCrew.setToolTipText(I18N.getString("SVCrewView.lblReqBaseCrew.tooltip"));
+        txtReqBaseCrew.setHorizontalAlignment(SwingConstants.RIGHT);
         add(txtReqBaseCrew, gbc);
-        txtReqBaseCrew.setToolTipText(resourceMap.getString("SVCrewView.txtReqBaseCrew.tooltip"));
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        add(createLabel(resourceMap, "lblReqGunners", "SVCrewView.txtReqGunners.text",
-              "SVCrewView.txtReqGunners.tooltip"), gbc);
-        gbc.gridwidth = 1;
-        gbc.gridx = 2;
+        txtReqGunners.setToolTipText(I18N.getString("SVCrewView.lblReqGunners.tooltip"));
+        txtReqGunners.setHorizontalAlignment(SwingConstants.RIGHT);
         add(txtReqGunners, gbc);
-        txtReqGunners.setToolTipText(resourceMap.getString("SVCrewView.txtReqGunners.tooltip"));
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        add(createLabel(resourceMap, "lblReqOther", "SVCrewView.txtReqOther.text",
-              "SVCrewView.txtReqOther.tooltip"), gbc);
-        gbc.gridwidth = 1;
-        gbc.gridx = 2;
-        add(txtReqOther, gbc);
-        txtReqOther.setToolTipText(resourceMap.getString("SVCrewView.txtReqOther.tooltip"));
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        add(createLabel(resourceMap, "lblReqOfficers", "SVCrewView.txtReqOfficers.text",
-              "SVCrewView.txtReqOfficers.tooltip"), gbc);
-        gbc.gridwidth = 1;
-        gbc.gridx = 2;
-        add(txtReqOfficers, gbc);
-        txtReqOfficers.setToolTipText(resourceMap.getString("SVCrewView.txtReqOfficers.tooltip"));
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        add(createLabel(resourceMap, "lblTotalMinCrew", "SVCrewView.txtTotalMinCrew.text"), gbc);
-        gbc.gridwidth = 1;
-        gbc.gridx = 2;
-        add(txtTotalMinCrew, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        add(createLabel(resourceMap, "lblSeatingHeader", "SVCrewView.lblSeatingHeader.extraSeats"), gbc);
-        gbc.gridwidth = 1;
-        gbc.gridx = 2;
-        lblPodSeating.setText(resourceMap.getString("SVCrewView.lblPodQuarters.text"));
-        add(lblPodSeating, gbc);
-        gbc.gridx = 3;
-        add(createLabel(resourceMap, "lblSeatingWeight", "SVCrewView.lblSeatingWeight.text"), gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        add(createLabel(resourceMap, "lblStandardSeats", "SVCrewView.spnStandardSeats.text",
-              "SVCrewView.spnStandardSeats.tooltip"), gbc);
-        gbc.gridx = 1;
-        spnStandardSeats.setToolTipText(resourceMap.getString("SVCrewView.spnStandardSeats.tooltip"));
+        add(new JLabel(I18N.getString("SVCrewView.lblFixed.text"),  SwingConstants.CENTER), gbc);
+        spnStandardSeats.setToolTipText(I18N.getString("SVCrewView.spnStandardSeats.tooltip"));
         add(spnStandardSeats, gbc);
         spnStandardSeats.addChangeListener(this);
-        gbc.gridx = 2;
-        spnStandardSeatsPod.setToolTipText(resourceMap.getString("SVCrewView.spnStandardSeats.tooltip"));
-        add(spnStandardSeatsPod, gbc);
-        spnStandardSeatsPod.addChangeListener(this);
-        gbc.gridx = 3;
-        gbc.anchor = GridBagConstraints.CENTER;
-        add(txtStdSeatWeight, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        add(createLabel(resourceMap, "lblPillionSeats", "SVCrewView.spnPillionSeats.text",
-              "SVCrewView.spnPillionSeats.tooltip"), gbc);
-        gbc.gridx = 1;
-        spnPillionSeats.setToolTipText(resourceMap.getString("SVCrewView.spnPillionSeats.tooltip"));
+        spnPillionSeats.setToolTipText(I18N.getString("SVCrewView.spnPillionSeats.tooltip"));
         add(spnPillionSeats, gbc);
         spnPillionSeats.addChangeListener(this);
-        gbc.gridx = 2;
-        spnPillionSeatsPod.setToolTipText(resourceMap.getString("SVCrewView.spnPillionSeats.tooltip"));
-        add(spnPillionSeatsPod, gbc);
-        spnPillionSeatsPod.addChangeListener(this);
-        gbc.gridx = 3;
-        gbc.anchor = GridBagConstraints.CENTER;
-        add(txtPillionWeight, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        add(createLabel(resourceMap, "lblEjectionSeats", "SVCrewView.spnEjectionSeats.text",
-              "SVCrewView.spnEjectionSeats.tooltip"), gbc);
-        gbc.gridx = 1;
-        spnEjectionSeats.setToolTipText(resourceMap.getString("SVCrewView.spnEjectionSeats.tooltip"));
+        spnEjectionSeats.setToolTipText(I18N.getString("SVCrewView.spnEjectionSeats.tooltip"));
         add(spnEjectionSeats, gbc);
         spnEjectionSeats.addChangeListener(this);
-        gbc.gridx = 2;
-        spnEjectionSeatsPod.setToolTipText(resourceMap.getString("SVCrewView.spnEjectionSeats.tooltip"));
-        add(spnEjectionSeatsPod, gbc);
-        spnEjectionSeatsPod.addChangeListener(this);
-        gbc.gridx = 3;
-        gbc.anchor = GridBagConstraints.CENTER;
-        add(txtEjectionWeight, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        gbc.anchor = GridBagConstraints.WEST;
-        add(createLabel(resourceMap, "lblQuarters", "SVCrewView.lblQuarters.text"), gbc);
-        gbc.gridwidth = 1;
-        gbc.gridx = 2;
-        lblPodQuarters.setText(resourceMap.getString("SVCrewView.lblPodQuarters.text"));
-        add(lblPodQuarters, gbc);
-        gbc.gridx = 3;
-        gbc.anchor = GridBagConstraints.CENTER;
-        JLabel lbl = new JLabel(resourceMap.getString("SVCrewView.lblQuartersWeight.text"), SwingConstants.CENTER);
-        add(lbl, gbc);
-        gbc.gridx = 4;
-        lbl = new JLabel(resourceMap.getString("SVCrewView.lblQuartersSlots.text"), SwingConstants.CENTER);
-        add(lbl, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        add(createLabel(resourceMap, "lblFirstClass", "SVCrewView.spnFirstClass.text",
-              "SVCrewView.spnFirstClass.tooltip"), gbc);
-        gbc.gridx = 1;
-        spnFirstClass.setToolTipText(resourceMap.getString("SVCrewView.spnFirstClass.tooltip"));
+        gbc.gridy = 8;
+        add(lblFixedQuarters, gbc);
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        spnFirstClass.setToolTipText(I18N.getString("SVCrewView.spnFirstClass.tooltip"));
         add(spnFirstClass, gbc);
         spnFirstClass.addChangeListener(this);
-        gbc.gridx = 2;
-        spnFirstClassPod.setToolTipText(resourceMap.getString("SVCrewView.spnFirstClass.tooltip"));
-        add(spnFirstClassPod, gbc);
-        spnFirstClassPod.addChangeListener(this);
-        gbc.anchor = GridBagConstraints.CENTER;
-        gbc.gridx = 3;
-        add(txtFirstClassWeight, gbc);
-        gbc.gridx = 4;
-        add(txtFirstClassSlots, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        add(createLabel(resourceMap, "lblSecondClass", "SVCrewView.spnSecondClass.text",
-              "SVCrewView.spnSecondClass.tooltip"), gbc);
-        gbc.gridx = 1;
-        spnSecondClass.setToolTipText(resourceMap.getString("SVCrewView.spnSecondClass.tooltip"));
-        add(spnSecondClass, gbc);
-        spnSecondClass.addChangeListener(this);
-        gbc.gridx = 2;
-        spnSecondClassPod.setToolTipText(resourceMap.getString("SVCrewView.spnSecondClass.tooltip"));
-        add(spnSecondClassPod, gbc);
-        spnSecondClassPod.addChangeListener(this);
-        gbc.anchor = GridBagConstraints.CENTER;
-        gbc.gridx = 3;
-        add(txtSecondClassWeight, gbc);
-        gbc.gridx = 4;
-        add(txtSecondClassSlots, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        add(createLabel(resourceMap, "lblCrewQuarters", "SVCrewView.spnCrewQuarters.text",
-              "SVCrewView.spnCrewQuarters.tooltip"), gbc);
-        gbc.gridx = 1;
-        spnCrewQuarters.setToolTipText(resourceMap.getString("SVCrewView.spnCrewQuarters.tooltip"));
+        spnCrewQuarters.setToolTipText(I18N.getString("SVCrewView.spnCrewQuarters.tooltip"));
         add(spnCrewQuarters, gbc);
         spnCrewQuarters.addChangeListener(this);
-        gbc.gridx = 2;
-        spnCrewQuartersPod.setToolTipText(resourceMap.getString("SVCrewView.spnCrewQuarters.tooltip"));
-        add(spnCrewQuartersPod, gbc);
-        spnCrewQuartersPod.addChangeListener(this);
-        gbc.anchor = GridBagConstraints.CENTER;
-        gbc.gridx = 3;
-        add(txtCrewQuartersWeight, gbc);
-        gbc.gridx = 4;
-        add(txtCrewQuartersSlots, gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        add(createLabel(resourceMap, "lblSteerage", "SVCrewView.spnSteerage.text",
-              "SVCrewView.spnSteerage.tooltip"), gbc);
-        gbc.gridx = 1;
-        spnSteerage.setToolTipText(resourceMap.getString("SVCrewView.spnSteerage.tooltip"));
+        spnSecondClass.setToolTipText(I18N.getString("SVCrewView.spnSecondClass.tooltip"));
+        add(spnSecondClass, gbc);
+        spnSecondClass.addChangeListener(this);
+        spnSteerage.setToolTipText(I18N.getString("SVCrewView.spnSteerage.tooltip"));
         add(spnSteerage, gbc);
         spnSteerage.addChangeListener(this);
-        gbc.gridx = 2;
-        spnSteeragePod.setToolTipText(resourceMap.getString("SVCrewView.spnSteerage.tooltip"));
+
+        gbc.gridx++;
+        add(createLabel(
+              I18N,
+              "lblReqOfficers",
+              "SVCrewView.lblReqOfficers.text",
+              "SVCrewView.lblReqOfficers.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblReqOther",
+              "SVCrewView.lblReqOther.text",
+              "SVCrewView.lblReqOther.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblTotalMinCrew",
+              "SVCrewView.lblTotalMinCrew.text"
+        ), gbc);
+        add(lblPodSeating, gbc);
+        spnStandardSeatsPod.setToolTipText(I18N.getString("SVCrewView.spnStandardSeats.tooltip"));
+        add(spnStandardSeatsPod, gbc);
+        spnStandardSeatsPod.addChangeListener(this);
+        spnPillionSeatsPod.setToolTipText(I18N.getString("SVCrewView.spnPillionSeats.tooltip"));
+        add(spnPillionSeatsPod, gbc);
+        spnPillionSeatsPod.addChangeListener(this);
+        spnEjectionSeatsPod.setToolTipText(I18N.getString("SVCrewView.spnEjectionSeats.tooltip"));
+        add(spnEjectionSeatsPod, gbc);
+        spnEjectionSeatsPod.addChangeListener(this);
+        gbc.gridy = 8;
+        add(lblPodQuarters, gbc);
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        spnFirstClassPod.setToolTipText(I18N.getString("SVCrewView.spnFirstClass.tooltip"));
+        add(spnFirstClassPod, gbc);
+        spnFirstClassPod.addChangeListener(this);
+        spnCrewQuartersPod.setToolTipText(I18N.getString("SVCrewView.spnCrewQuarters.tooltip"));
+        add(spnCrewQuartersPod, gbc);
+        spnCrewQuartersPod.addChangeListener(this);
+        spnSecondClassPod.setToolTipText(I18N.getString("SVCrewView.spnSecondClass.tooltip"));
+        add(spnSecondClassPod, gbc);
+        spnSecondClassPod.addChangeListener(this);
+        spnSteeragePod.setToolTipText(I18N.getString("SVCrewView.spnSteerage.tooltip"));
         add(spnSteeragePod, gbc);
         spnSteeragePod.addChangeListener(this);
-        gbc.anchor = GridBagConstraints.CENTER;
-        gbc.gridx = 3;
+
+        gbc.gridx++;
+        txtReqOfficers.setToolTipText(I18N.getString("SVCrewView.lblReqOfficers.tooltip"));
+        txtReqOfficers.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtReqOfficers, gbc);
+        txtReqOther.setToolTipText(I18N.getString("SVCrewView.lblReqOther.tooltip"));
+        txtReqOther.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtReqOther, gbc);
+        txtTotalMinCrew.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtTotalMinCrew, gbc);
+        add(new JLabel( I18N.getString("SVCrewView.lblSeatingWeight.text"), SwingConstants.CENTER), gbc);
+        txtStdSeatWeight.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtStdSeatWeight, gbc);
+        txtPillionWeight.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtPillionWeight, gbc);
+        txtEjectionWeight.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtEjectionWeight, gbc);
+        gbc.gridy = 8;
+        add(lblQuartersWeight, gbc);
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        txtFirstClassWeight.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtFirstClassWeight, gbc);
+        txtCrewQuartersWeight.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtCrewQuartersWeight, gbc);
+        txtSecondClassWeight.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtSecondClassWeight, gbc);
+        txtSteerageWeight.setHorizontalAlignment(SwingConstants.RIGHT);
         add(txtSteerageWeight, gbc);
-        gbc.gridx = 4;
+
+        gbc.gridx++;
+        gbc.gridy = 8;
+        add(lblQuartersSlots, gbc);
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        txtFirstClassSlots.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtFirstClassSlots, gbc);
+        txtCrewQuartersSlots.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtCrewQuartersSlots, gbc);
+        txtSecondClassSlots.setHorizontalAlignment(SwingConstants.RIGHT);
+        add(txtSecondClassSlots, gbc);
+        txtSteerageSlots.setHorizontalAlignment(SwingConstants.RIGHT);
         add(txtSteerageSlots, gbc);
     }
 
@@ -420,42 +419,85 @@ public class SVCrewView extends BuildView implements ChangeListener {
         if ((entity.getWeightClass() == EntityWeightClass.WEIGHT_SMALL_SUPPORT)
               || entity.getMovementMode().isVTOL()
               || entity.isAero()) {
+            lblEjectionSeats.setEnabled(true);
             spnEjectionSeats.setEnabled(true);
-            spnEjectionSeatsPod.setEnabled(true);
+            spnEjectionSeatsPod.setEnabled(entity.isOmni());
+            txtEjectionWeight.setEnabled(true);
         } else {
-            ejection = 0;
+            lblEjectionSeats.setEnabled(false);
             spnEjectionSeats.setEnabled(false);
             spnEjectionSeatsPod.setEnabled(false);
+            txtEjectionWeight.setEnabled(false);
+        }
+
+        if (entity.getWeightClass() == EntityWeightClass.WEIGHT_SMALL_SUPPORT) {
+            lblQuarters.setEnabled(false);
+            lblFixedQuarters.setEnabled(false);
+            lblQuartersWeight.setEnabled(false);
+            lblQuartersSlots.setEnabled(false);
+            lblFirstClass.setEnabled(false);
+            spnFirstClass.setEnabled(false);
+            txtFirstClassWeight.setEnabled(false);
+            txtFirstClassSlots.setEnabled(false);
+            lblSecondClass.setEnabled(false);
+            spnSecondClass.setEnabled(false);
+            txtSecondClassWeight.setEnabled(false);
+            txtSecondClassSlots.setEnabled(false);
+            lblCrewQuarters.setEnabled(false);
+            spnCrewQuarters.setEnabled(false);
+            txtCrewQuartersWeight.setEnabled(false);
+            txtCrewQuartersSlots.setEnabled(false);
+            lblSteerage.setEnabled(false);
+            spnSteerage.setEnabled(false);
+            txtSteerageWeight.setEnabled(false);
+            txtSteerageSlots.setEnabled(false);
+        } else {
+            lblQuarters.setEnabled(true);
+            lblFixedQuarters.setEnabled(true);
+            lblQuartersWeight.setEnabled(true);
+            lblQuartersSlots.setEnabled(true);
+            lblFirstClass.setEnabled(true);
+            spnFirstClass.setEnabled(true);
+            txtFirstClassWeight.setEnabled(true);
+            txtFirstClassSlots.setEnabled(true);
+            lblSecondClass.setEnabled(true);
+            spnSecondClass.setEnabled(true);
+            txtSecondClassWeight.setEnabled(true);
+            txtSecondClassSlots.setEnabled(true);
+            lblCrewQuarters.setEnabled(true);
+            spnCrewQuarters.setEnabled(true);
+            txtCrewQuartersWeight.setEnabled(true);
+            txtCrewQuartersSlots.setEnabled(true);
+            lblSteerage.setEnabled(true);
+            spnSteerage.setEnabled(true);
+            txtSteerageWeight.setEnabled(true);
+            txtSteerageSlots.setEnabled(true);
         }
 
         if (entity.isOmni()) {
-            lblPodSeating.setVisible(true);
-            spnStandardSeatsPod.setVisible(true);
-            spnPillionSeatsPod.setVisible(true);
-            spnEjectionSeatsPod.setVisible(true);
-            lblPodQuarters.setVisible(true);
-            spnFirstClassPod.setVisible(true);
-            spnSecondClassPod.setVisible(true);
-            spnCrewQuartersPod.setVisible(true);
-            spnSteeragePod.setVisible(true);
+            lblPodSeating.setEnabled(true);
+            spnStandardSeatsPod.setEnabled(true);
+            spnPillionSeatsPod.setEnabled(true);
         } else {
-            podStdSeats = 0;
-            podPillion = 0;
-            podEjection = 0;
-            podFirstClass = 0;
-            podSecondClass = 0;
-            podCrewQuarters = 0;
-            podSteerage = 0;
-            lblPodSeating.setVisible(false);
-            spnStandardSeatsPod.setVisible(false);
-            spnPillionSeatsPod.setVisible(false);
-            spnEjectionSeatsPod.setVisible(false);
-            lblPodQuarters.setVisible(false);
-            spnFirstClassPod.setVisible(false);
-            spnSecondClassPod.setVisible(false);
-            spnCrewQuartersPod.setVisible(false);
-            spnSteeragePod.setVisible(false);
+            lblPodSeating.setEnabled(false);
+            spnStandardSeatsPod.setEnabled(false);
+            spnPillionSeatsPod.setEnabled(false);
         }
+
+        if (entity.getWeightClass() == EntityWeightClass.WEIGHT_SMALL_SUPPORT || !entity.isOmni()) {
+            lblPodQuarters.setEnabled(false);
+            spnFirstClassPod.setEnabled(false);
+            spnSecondClassPod.setEnabled(false);
+            spnCrewQuartersPod.setEnabled(false);
+            spnSteeragePod.setEnabled(false);
+        } else {
+            lblPodQuarters.setEnabled(true);
+            spnFirstClassPod.setEnabled(true);
+            spnSecondClassPod.setEnabled(true);
+            spnCrewQuartersPod.setEnabled(true);
+            spnSteeragePod.setEnabled(true);
+        }
+
         spnStandardSeats.removeChangeListener(this);
         spnPillionSeats.removeChangeListener(this);
         spnEjectionSeats.removeChangeListener(this);
@@ -485,13 +527,15 @@ public class SVCrewView extends BuildView implements ChangeListener {
         spnCrewQuarters.addChangeListener(this);
         spnSteerage.addChangeListener(this);
         // If the current seating is not enough to meet minimum crew requirements, add standard combat seats
-        if ((entity.getWeightClass() == EntityWeightClass.WEIGHT_SMALL_SUPPORT)
-              && (stdSeats + pillion + ejection < total)) {
-            stdSeats = total - pillion - ejection;
-            spnStandardSeats.setValue(stdSeats);
-            lblSeatingHeader.setText(resourceMap.getString("SVCrewView.lblSeatingHeader.allSeats"));
+        if (entity.getWeightClass() == EntityWeightClass.WEIGHT_SMALL_SUPPORT) {
+            lblSeatingHeader.setText(I18N.getString("SVCrewView.lblSeatingHeader.allSeats"));
+            // If the current seating is not enough to meet minimum crew requirements, add standard combat seats
+            if (stdSeats + pillion + ejection < total) {
+                stdSeats = total - pillion - ejection;
+                spnStandardSeats.setValue(stdSeats);
+            }
         } else {
-            lblSeatingHeader.setText(resourceMap.getString("SVCrewView.lblSeatingHeader.extraSeats"));
+            lblSeatingHeader.setText(I18N.getString("SVCrewView.lblSeatingHeader.extraSeats"));
         }
 
         txtStdSeatWeight.setText(String.valueOf((stdSeats + podStdSeats) * 75));

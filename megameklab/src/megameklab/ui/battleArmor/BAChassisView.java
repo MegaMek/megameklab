@@ -42,7 +42,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
-import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.event.ChangeEvent;
@@ -92,77 +91,82 @@ public class BAChassisView extends BuildView implements ActionListener, ChangeLi
     }
 
     private void initUI() {
-        ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
-        cbChassisType.setModel(new DefaultComboBoxModel<>(resourceMap.getString("BAChassisView.cbBodyType.values")
+        ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
+        cbChassisType.setModel(new DefaultComboBoxModel<>(I18N.getString("BAChassisView.cbBodyType.values")
               .split(",")));
-        cbTurretType.setModel(new DefaultComboBoxModel<>(resourceMap.getString("BAChassisView.cbTurretType.values")
+        cbTurretType.setModel(new DefaultComboBoxModel<>(I18N.getString("BAChassisView.cbTurretType.values")
               .split(",")));
         setLayout(new GridBagLayout());
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.anchor = GridBagConstraints.WEST;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
 
         gbc.gridx = 0;
-        gbc.gridy = 0;
-        add(createLabel(resourceMap, "lblChassisType", "BAChassisView.cbChassisType.text",
-              "BAChassisView.cbChassisType.tooltip"), gbc);
-        gbc.gridx = 1;
-        cbChassisType.setToolTipText(resourceMap.getString("BAChassisView.cbChassisType.tooltip"));
+        add(createLabel(
+              I18N,
+              "lblChassisType",
+              "BAChassisView.cbChassisType.text",
+              "BAChassisView.cbChassisType.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblWeightClass",
+              "BAChassisView.cbWeightClass.text",
+              "BAChassisView.cbWeightClass.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblSquadSize",
+              "BAChassisView.spnSquadSize.text",
+              "BAChassisView.spnSquadSize.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblTurretType",
+              "BAChassisView.cbTurretType.text",
+              "BAChassisView.cbTurretType.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblTurretSize",
+              "BAChassisView.spnTurretSize.text",
+              "BAChassisView.spnTurretSize.tooltip"
+        ), gbc);
+
+        gbc.gridx++;
+        gbc.weightx = 1;
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
+        cbChassisType.setToolTipText(I18N.getString("BAChassisView.cbChassisType.tooltip"));
         add(cbChassisType, gbc);
         cbChassisType.addActionListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        add(createLabel(resourceMap, "lblWeightClass", "BAChassisView.cbWeightClass.text",
-              "BAChassisView.cbWeightClass.tooltip"), gbc);
-        gbc.gridx = 1;
-        cbWeightClass.setToolTipText(resourceMap.getString("BAChassisView.cbWeightClass.tooltip"));
+        cbWeightClass.setToolTipText(I18N.getString("BAChassisView.cbWeightClass.tooltip"));
         cbWeightClass.setPrototypeDisplayValue(0);
         add(cbWeightClass, gbc);
         cbWeightClass.addActionListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        add(createLabel(resourceMap, "lblSquadSize", "BAChassisView.spnSquadSize.text",
-              "BAChassisView.spnSquadSize.tooltip"), gbc);
-        gbc.gridx = 1;
-        spnSquadSize.setToolTipText(resourceMap.getString("BAChassisView.spnSquadSize.tooltip"));
+        spnSquadSize.setToolTipText(I18N.getString("BAChassisView.spnSquadSize.tooltip"));
         add(spnSquadSize, gbc);
         spnSquadSize.addChangeListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        add(createLabel(resourceMap, "lblTurretType", "BAChassisView.cbTurretType.text",
-              "BAChassisView.cbTurretType.tooltip"), gbc);
-        gbc.gridx = 1;
-        cbTurretType.setToolTipText(resourceMap.getString("BAChassisView.cbTurretType.tooltip"));
+        cbTurretType.setToolTipText(I18N.getString("BAChassisView.cbTurretType.tooltip"));
         add(cbTurretType, gbc);
         cbTurretType.addActionListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        add(createLabel(resourceMap, "lblTurretSize", "BAChassisView.spnTurretSize.text",
-              "BAChassisView.spnTurretSize.tooltip"), gbc);
-        gbc.gridx = 1;
-        spnTurretSize.setToolTipText(resourceMap.getString("BAChassisView.spnTurretSize.tooltip"));
+        spnTurretSize.setToolTipText(I18N.getString("BAChassisView.spnTurretSize.tooltip"));
         add(spnTurretSize, gbc);
         spnTurretSize.addChangeListener(this);
 
-        JPanel chassisOptions = new JPanel();
-        chkExoskeleton.setText(resourceMap.getString("BAChassisView.chkExoskeleton.text"));
+        gbc.gridx = 1;
+        gbc.gridy = 5;
+        gbc.gridwidth = 1;
+        chkExoskeleton.setText(I18N.getString("BAChassisView.chkExoskeleton.text"));
         chkExoskeleton.addActionListener(this);
-        chkExoskeleton.setToolTipText(resourceMap.getString("BAChassisView.chkExoskeleton.tooltip"));
-        chassisOptions.add(chkExoskeleton);
-        chkHarJel.setText(resourceMap.getString("BAChassisView.chkHarJel.text"));
+        chkExoskeleton.setToolTipText(I18N.getString("BAChassisView.chkExoskeleton.tooltip"));
+        add(chkExoskeleton, gbc);
+        gbc.gridx = 2;
+        chkHarJel.setText(I18N.getString("BAChassisView.chkHarJel.text"));
         chkHarJel.addActionListener(this);
-        chkHarJel.setToolTipText(resourceMap.getString("BAChassisView.chkHarJel.tooltip"));
-        chassisOptions.add(chkHarJel);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        add(chassisOptions, gbc);
+        chkHarJel.setToolTipText(I18N.getString("BAChassisView.chkHarJel.tooltip"));
+        add(chkHarJel, gbc);
     }
 
     public void setFromEntity(BattleArmor ba) {

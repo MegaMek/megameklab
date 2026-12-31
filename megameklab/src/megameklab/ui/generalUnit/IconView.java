@@ -32,12 +32,13 @@
  */
 package megameklab.ui.generalUnit;
 
+import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.Arrays;
+import java.util.ResourceBundle;
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -66,15 +67,16 @@ import megameklab.ui.util.PreviewCamouflage;
  * icons and will not store them in the unit file.
  */
 public class IconView extends BuildView {
+    private final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
     private static final MMLogger logger = MMLogger.create(IconView.class);
 
     private static final Camouflage CAMO_MEKSET = PreviewCamouflage.of(PlayerColour.GRAY);
     private static final Camouflage CAMO_EMBEDDED = PreviewCamouflage.of(PlayerColour.GOLD);
 
     private final EntityImagePanel entityImage = new EntityImagePanel(null, null);
-    private final JButton fileIconButton = new JButton("Choose file");
-    private final JButton cacheIconButton = new JButton("Import from cache");
-    private final JButton removeIconButton = new JButton("Remove");
+    private final JButton btnFileIcon = new JButton(I18N.getString("IconView.btnFileIcon.text"));
+    private final JButton btnCacheIcon = new JButton(I18N.getString("IconView.btnCacheIcon.text"));
+    private final JButton btnRemoveIcon = new JButton(I18N.getString("IconView.btnRemoveIcon.text"));
 
     private Entity entity;
     private RefreshListener refreshListener;
@@ -100,32 +102,31 @@ public class IconView extends BuildView {
     }
 
     private void initUI() {
-        setBorder(BorderFactory.createTitledBorder("Icon"));
+        setLayout(new GridBagLayout());
+        setBorder(BorderFactory.createTitledBorder(I18N.getString("IconView.title")));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
 
-        fileIconButton.addActionListener(e -> chooseIconFromFile());
-        fileIconButton.setToolTipText("Choose an image to use as the icon for the present unit. The chosen image will" +
-              " be saved in the unit file and the icon is shown with a gold camo in MML.");
-        cacheIconButton.addActionListener(e -> chooseIconFromUnitCache());
-        cacheIconButton.setToolTipText("Choose another unit from the unit cache to use that unit's icon for the " +
-              "present unit. The chosen image will be saved in the unit file and the icon is shown with a gold camo in MML.");
-        removeIconButton.addActionListener(e -> removeIcon());
-        removeIconButton.setToolTipText("Removes the current icon from this unit, reverting to the standard " +
-              "icon shown for its type and name; this icon is shown in gray.");
-
-        var iconButtonPanel = new JPanel(new GridLayout(3, 1, 0, 4));
-        iconButtonPanel.add(fileIconButton);
-        iconButtonPanel.add(cacheIconButton);
-        iconButtonPanel.add(removeIconButton);
-
-        var outerIconButtonPanel = new JPanel();
-        outerIconButtonPanel.add(iconButtonPanel);
-
+        gbc.gridx = 0;
+        gbc.weightx = 1;
+        gbc.gridheight = GridBagConstraints.REMAINDER;
         JPanel iconPanel = new JPanel(new GridBagLayout());
         iconPanel.add(entityImage);
+        add(iconPanel, gbc);
 
-        setLayout(new GridLayout(1, 2));
-        add(outerIconButtonPanel);
-        add(iconPanel);
+        gbc.gridx++;
+        gbc.gridheight = 1;
+        btnFileIcon.setToolTipText(I18N.getString("IconView.btnFileIcon.tooltip"));
+        add(btnFileIcon, gbc);
+        btnFileIcon.addActionListener(e -> chooseIconFromFile());
+        btnCacheIcon.setToolTipText(I18N.getString("IconView.btnCacheIcon.tooltip"));
+        add(btnCacheIcon, gbc);
+        btnCacheIcon.addActionListener(e -> chooseIconFromUnitCache());
+        btnRemoveIcon.setToolTipText(I18N.getString("IconView.btnRemoveIcon.tooltip"));
+        add(btnRemoveIcon, gbc);
+        btnRemoveIcon.addActionListener(e -> removeIcon());
     }
 
     public void setFromEntity(Entity en) {
@@ -137,17 +138,15 @@ public class IconView extends BuildView {
         if (entity != null) {
             entityImage.updateDisplayedEntity(entity, entity.hasEmbeddedIcon() ? CAMO_EMBEDDED : CAMO_MEKSET);
             if (entity.hasEmbeddedIcon()) {
-                entityImage.setToolTipText("This icon will be saved with the unit. The unit will use this icon in MM " +
-                      "and MHQ. The original image file, if this was chosen from file, is not needed.");
+                entityImage.setToolTipText(I18N.getString("IconView.customIcon.tooltip"));
             } else {
                 entityImage
-                      .setToolTipText("This icon will not be saved with the unit but the unit will use this icon " +
-                            "automatically in MM or MHQ.");
+                      .setToolTipText(I18N.getString("IconView.defaultIcon.tooltip"));
             }
         }
-        fileIconButton.setEnabled(entity != null);
-        cacheIconButton.setEnabled(entity != null);
-        removeIconButton.setEnabled((entity != null) && entity.hasEmbeddedIcon());
+        btnFileIcon.setEnabled(entity != null);
+        btnCacheIcon.setEnabled(entity != null);
+        btnRemoveIcon.setEnabled((entity != null) && entity.hasEmbeddedIcon());
     }
 
     private void chooseIconFromFile() {

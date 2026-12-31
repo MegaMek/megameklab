@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2017-2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2017-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -46,7 +46,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.Box;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
-import javax.swing.JPanel;
+import javax.swing.JLabel;
 import javax.swing.SwingConstants;
 
 import megamek.client.ui.util.DisplayTextField;
@@ -57,9 +57,7 @@ import megamek.common.units.ConvInfantry;
 import megamek.common.units.EntityMovementMode;
 import megamek.common.verifier.TestInfantry;
 import megameklab.ui.generalUnit.BuildView;
-import megameklab.ui.generalUnit.StandardBuildLabel;
 import megameklab.ui.listeners.InfantryBuildListener;
-import megameklab.ui.util.WidthControlComponent;
 import megameklab.util.InfantryUtil;
 
 /**
@@ -82,9 +80,9 @@ public class CIWeaponView extends BuildView implements ActionListener {
     private final EnumSet<EntityMovementMode> FIELD_GUN_MODES = EnumSet.of(
           EntityMovementMode.TRACKED, EntityMovementMode.WHEELED, EntityMovementMode.INF_MOTORIZED);
 
-    private final DisplayTextField txtPrimary = new DisplayTextField(WidthControlComponent.TEXT_FIELD_COLUMNS);
-    private final DisplayTextField txtSecondary = new DisplayTextField(WidthControlComponent.TEXT_FIELD_COLUMNS);
-    private final DisplayTextField txtGuns = new DisplayTextField(WidthControlComponent.TEXT_FIELD_COLUMNS);
+    private final DisplayTextField txtPrimary = new DisplayTextField();
+    private final DisplayTextField txtSecondary = new DisplayTextField();
+    private final DisplayTextField txtGuns = new DisplayTextField();
     private final JComboBox<Integer> cbNumSecondary = new JComboBox<>();
     private final JComboBox<Integer> cbNumGuns = new JComboBox<>();
     private final JCheckBox chkAntiMek = new JCheckBox();
@@ -93,7 +91,7 @@ public class CIWeaponView extends BuildView implements ActionListener {
      * Disposable Weapon (TO:AuE p.116, Corrected Sixth Printing): read-only display, set from the weapon table like
      * primary/secondary.
      */
-    private final DisplayTextField txtDisposable = new DisplayTextField(WidthControlComponent.TEXT_FIELD_COLUMNS);
+    private final DisplayTextField txtDisposable = new DisplayTextField();
 
     private final ITechManager techManager;
     private final String fgMotiveMsg;
@@ -101,9 +99,9 @@ public class CIWeaponView extends BuildView implements ActionListener {
 
     public CIWeaponView(ITechManager techManager, CIStructureTab structureTab) {
         this.techManager = techManager;
-        ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
-        fgMotiveMsg = resourceMap.getString("InfantryWeaponView.txtGuns.badMotive");
-        noneMsg = resourceMap.getString("InfantryWeaponView.none");
+        ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
+        fgMotiveMsg = I18N.getString("InfantryWeaponView.txtGuns.badMotive");
+        noneMsg = I18N.getString("InfantryWeaponView.none");
 
         // Always allow up to 20 field guns; show as invalid when invalid; this is necessary to prevent the
         // number that is shown to be different from the actual field guns that the infantry has
@@ -113,15 +111,19 @@ public class CIWeaponView extends BuildView implements ActionListener {
 
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-
-        gbc.gridy = 0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.EAST;
         gbc.insets = STANDARD_INSETS;
+
+        gbc.gridy = 0;
+        add(createLabel(
+              I18N,
+              "lblPrimary",
+              "InfantryWeaponView.lblPrimary.text",
+              "InfantryWeaponView.lblPrimary.tooltip"
+        ), gbc);
         gbc.weightx = 1;
-        add(new StandardBuildLabel(resourceMap.getString("InfantryWeaponView.txtPrimary.text")), gbc);
-        gbc.weightx = 0;
-        txtPrimary.setToolTipText(resourceMap.getString("InfantryWeaponView.txtPrimary.tooltip"));
+        txtPrimary.setToolTipText(I18N.getString("InfantryWeaponView.lblPrimary.tooltip"));
         add(txtPrimary, gbc);
         txtPrimary.addMouseListener(new MouseAdapter() {
             @Override
@@ -131,12 +133,17 @@ public class CIWeaponView extends BuildView implements ActionListener {
         });
 
         gbc.gridy++;
+        gbc.weightx = 0;
         add(Box.createVerticalStrut(8), gbc);
-        add(new WidthControlComponent(), gbc);
 
         gbc.gridy++;
-        add(new StandardBuildLabel(resourceMap.getString("InfantryWeaponView.txtSecondary.text")), gbc);
-        txtSecondary.setToolTipText(resourceMap.getString("InfantryWeaponView.txtSecondary.tooltip"));
+        add(createLabel(
+              I18N,
+              "lblSecondary",
+              "InfantryWeaponView.lblSecondary.text",
+              "InfantryWeaponView.lblSecondary.tooltip"
+        ), gbc);
+        txtSecondary.setToolTipText(I18N.getString("InfantryWeaponView.lblSecondary.tooltip"));
         add(txtSecondary, gbc);
         txtSecondary.addMouseListener(new MouseAdapter() {
             @Override
@@ -146,17 +153,28 @@ public class CIWeaponView extends BuildView implements ActionListener {
         });
 
         gbc.gridy++;
-        add(new StandardBuildLabel(resourceMap.getString("InfantryWeaponView.cbNumSecondary.text")), gbc);
-        cbNumSecondary.setToolTipText(resourceMap.getString("InfantryWeaponView.cbNumSecondary.tooltip"));
+        add(createLabel(
+              I18N,
+              "lblNumSecondary",
+              "InfantryWeaponView.lblNumSecondary.text",
+              "InfantryWeaponView.lblNumSecondary.tooltip"
+        ), gbc);
+        cbNumSecondary.setToolTipText(I18N.getString("InfantryWeaponView.lblNumSecondary.tooltip"));
         add(cbNumSecondary, gbc);
+        ((JLabel) cbNumSecondary.getRenderer()).setHorizontalAlignment(SwingConstants.RIGHT);
         cbNumSecondary.addActionListener(this);
 
         gbc.gridy++;
         add(Box.createVerticalStrut(8), gbc);
 
         gbc.gridy++;
-        add(new StandardBuildLabel(resourceMap.getString("InfantryWeaponView.txtGuns.text")), gbc);
-        txtGuns.setToolTipText(resourceMap.getString("InfantryWeaponView.txtGuns.tooltip"));
+        add(createLabel(
+              I18N,
+              "lblGuns",
+              "InfantryWeaponView.lblGuns.text",
+              "InfantryWeaponView.lblGuns.tooltip"
+        ), gbc);
+        txtGuns.setToolTipText(I18N.getString("InfantryWeaponView.lblGuns.tooltip"));
         add(txtGuns, gbc);
         txtGuns.addMouseListener(new MouseAdapter() {
             @Override
@@ -166,27 +184,28 @@ public class CIWeaponView extends BuildView implements ActionListener {
         });
 
         gbc.gridy++;
-        add(new StandardBuildLabel(resourceMap.getString("InfantryWeaponView.cbNumGuns.text")), gbc);
-        cbNumGuns.setToolTipText(resourceMap.getString("InfantryWeaponView.cbNumGuns.tooltip"));
+        add(createLabel(
+              I18N,
+              "lblNumGuns",
+              "InfantryWeaponView.lblNumGuns.text",
+              "InfantryWeaponView.lblNumGuns.tooltip"
+        ), gbc);
+        cbNumGuns.setToolTipText(I18N.getString("InfantryWeaponView.lblNumGuns.tooltip"));
         add(cbNumGuns, gbc);
+        ((JLabel) cbNumGuns.getRenderer()).setHorizontalAlignment(SwingConstants.RIGHT);
         cbNumGuns.addActionListener(this);
 
         gbc.gridy++;
-        gbc.anchor = GridBagConstraints.EAST;
-        gbc.gridwidth = 2;
-        var antiMekPanel = new JPanel();
-        antiMekPanel.add(chkAntiMek);
-        chkAntiMek.setText(resourceMap.getString("InfantryWeaponView.chkAntiMek.text"));
-        chkAntiMek.setToolTipText(resourceMap.getString("InfantryWeaponView.chkAntiMek.tooltip"));
-        chkAntiMek.setHorizontalTextPosition(SwingConstants.LEFT);
-        chkAntiMek.addActionListener(this);
-        add(antiMekPanel, gbc);
+        add(Box.createVerticalStrut(8), gbc);
 
         gbc.gridy++;
-        gbc.gridwidth = 1;
-        gbc.anchor = GridBagConstraints.EAST;
-        add(new StandardBuildLabel(resourceMap.getString("InfantryWeaponView.txtDisposable.text")), gbc);
-        txtDisposable.setToolTipText(resourceMap.getString("InfantryWeaponView.txtDisposable.tooltip"));
+        add(createLabel(
+              I18N,
+              "lblDisposable",
+              "InfantryWeaponView.lblDisposable.text",
+              "InfantryWeaponView.lblDisposable.tooltip"
+        ), gbc);
+        txtDisposable.setToolTipText(I18N.getString("InfantryWeaponView.lblDisposable.tooltip"));
         add(txtDisposable, gbc);
         txtDisposable.addMouseListener(new MouseAdapter() {
             @Override
@@ -194,6 +213,16 @@ public class CIWeaponView extends BuildView implements ActionListener {
                 structureTab.showWeaponChoiceTable();
             }
         });
+
+        gbc.gridy++;
+        add(Box.createVerticalStrut(8), gbc);
+
+        gbc.gridy++;
+        add(new JLabel(), gbc);
+        chkAntiMek.setText(I18N.getString("InfantryWeaponView.chkAntiMek.text"));
+        chkAntiMek.setToolTipText(I18N.getString("InfantryWeaponView.chkAntiMek.tooltip"));
+        chkAntiMek.addActionListener(this);
+        add(chkAntiMek, gbc);
     }
 
     public void setFromEntity(ConvInfantry inf) {

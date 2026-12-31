@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2018-2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2018-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -40,6 +40,7 @@ import java.util.ResourceBundle;
 import javax.swing.JLabel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -54,6 +55,7 @@ import megameklab.ui.listeners.BuildListener;
  * @author Neoancient
  */
 public abstract class TransportView extends BuildView implements ChangeListener {
+    private final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
 
     public abstract void addListener(BuildListener listener);
 
@@ -64,6 +66,11 @@ public abstract class TransportView extends BuildView implements ChangeListener 
     protected final Map<BayData, SpinnerNumberModel> fixedSpinnerModels = new HashMap<>();
     protected final Map<BayData, SpinnerNumberModel> podSpinnerModels = new HashMap<>();
 
+    private final JLabel lblPod = createLabel(
+          I18N,
+          "lblPod",
+          "CVTransportView.lblPod.text"
+    );
     protected final JSpinner spnFixedTroop = new JSpinner(spnFixedTroopModel);
     protected final JSpinner spnPodTroop = new JSpinner(spnPodTroopModel);
     protected final Map<BayData, JSpinner> fixedSpinners = new HashMap<>();
@@ -78,49 +85,54 @@ public abstract class TransportView extends BuildView implements ChangeListener 
     }
 
     private void initUI() {
-        ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
-
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-
-        gbc.gridx = 1;
-        gbc.gridy = 0;
-        add(createLabel(resourceMap, "lblFixed", "CVTransportView.lblFixed.text"), gbc);
-
-        gbc.gridx = 2;
-        gbc.gridy = 0;
-        add(createLabel(resourceMap, "lblPod", "CVTransportView.lblPod.text"), gbc);
-
+        gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.EAST;
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        final JLabel lblTroopSpace = createLabel(resourceMap, "lblTroopSpace", "CVTransportView.lblTroopSpace.text",
-              "CVTransportView.troopSpace.tooltip");
-        add(lblTroopSpace, gbc);
+        gbc.insets = STANDARD_INSETS;
 
-        gbc.gridx = 1;
-        spnFixedTroop.setToolTipText(resourceMap.getString("CVTransportView.troopSpace.tooltip"));
+        gbc.gridx = 0;
+        add(new JLabel(), gbc);
+        add(createLabel(
+              I18N,
+              "lblTroopSpace",
+              "CVTransportView.lblTroopSpace.text",
+              "CVTransportView.troopSpace.tooltip"
+        ), gbc);
+
+        gbc.gridx++;
+        gbc.weightx = 1;
+        JLabel lblFixed = createLabel(
+              I18N,
+              "lblFixed",
+              "CVTransportView.lblFixed.text"
+        );
+        lblFixed.setHorizontalAlignment(SwingConstants.CENTER);
+        add(lblFixed, gbc);
+        spnFixedTroop.setToolTipText(I18N.getString("CVTransportView.troopSpace.tooltip"));
         add(spnFixedTroop, gbc);
         spnFixedTroop.addChangeListener(this);
 
-        gbc.gridx = 2;
-        spnPodTroop.setToolTipText(resourceMap.getString("CVTransportView.troopSpace.tooltip"));
+        gbc.gridx++;
+        lblPod.setHorizontalAlignment(SwingConstants.CENTER);
+        add(lblPod, gbc);
+        spnPodTroop.setToolTipText(I18N.getString("CVTransportView.troopSpace.tooltip"));
         add(spnPodTroop, gbc);
         spnPodTroop.addChangeListener(this);
+
 
         for (BayData bayType : BayData.values()) {
             if (!bayType.isCargoBay()) {
                 continue;
             }
-            String tooltip = String.format(resourceMap.getString("CVTransportView.bay.tooltipFormat"),
+            String tooltip = String.format(I18N.getString("CVTransportView.bay.tooltipFormat"),
                   1 / bayType.getWeight());
             gbc.gridx = 0;
-            gbc.gridy++;
-            final JLabel lblBayType = createLabel("lbl" + bayType.name(), bayType.getDisplayName() + ":");
-            lblBayType.setToolTipText(tooltip);
-            add(lblBayType, gbc);
+            gbc.weightx = 0;
+            add(createLabel("lbl" + bayType.name(), bayType.getDisplayName() + ":", tooltip), gbc);
 
-            gbc.gridx = 1;
+            gbc.gridx++;
+            gbc.weightx = 1;
             SpinnerNumberModel model = new SpinnerNumberModel(0.0, 0.0, null, 0.5);
             JSpinner spinner = new JSpinner(model);
             spinner.setToolTipText(tooltip);
@@ -130,7 +142,7 @@ public abstract class TransportView extends BuildView implements ChangeListener 
             add(spinner, gbc);
             spinner.addChangeListener(this);
 
-            gbc.gridx = 2;
+            gbc.gridx++;
             model = new SpinnerNumberModel(0.0, 0.0, null, 0.5);
             spinner = new JSpinner(model);
             spinner.setToolTipText(tooltip);
@@ -175,6 +187,7 @@ public abstract class TransportView extends BuildView implements ChangeListener 
     }
 
     public void setOmni(boolean omni) {
+        lblPod.setEnabled(omni);
         spnPodTroop.setEnabled(omni);
         podSpinners.values().forEach(v -> v.setEnabled(omni));
         if (!omni) {

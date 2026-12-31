@@ -89,29 +89,28 @@ public class BAEnhancementView extends BuildView implements ActionListener {
     }
 
     private void initUI() {
-        ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
-        chkPartialWing.setText(resourceMap.getString("BAEnhancementView.chkPartialWing.text"));
-        chkPartialWing.setToolTipText(resourceMap.getString("BAEnhancementView.chkPartialWing.tooltip"));
-        chkJumpBooster.setText(resourceMap.getString("BAEnhancementView.chkJumpBooster.text"));
-        chkJumpBooster.setToolTipText(resourceMap.getString("BAEnhancementView.chkJumpBooster.tooltip"));
-        chkMechanicalJumpBooster.setText(resourceMap.getString("BAEnhancementView.chkMechJumpBooster.text"));
-        chkMechanicalJumpBooster.setToolTipText(resourceMap.getString("BAEnhancementView.chkMechJumpBooster.tooltip"));
-        chkMyomerBooster.setText(resourceMap.getString("BAEnhancementView.chkMyomerBooster.text"));
-        chkMyomerBooster.setToolTipText(resourceMap.getString("BAEnhancementView.chkMyomerBooster.tooltip"));
-        chkDNICockpitMod.setText(resourceMap.getString("BAEnhancementView.chkDNICockpitMod.text"));
-        chkDNICockpitMod.setToolTipText(resourceMap.getString("BAEnhancementView.chkDNICockpitMod.tooltip"));
-        chkEIInterface.setText(resourceMap.getString("BAEnhancementView.chkEIInterface.text"));
-        chkEIInterface.setToolTipText(resourceMap.getString("BAEnhancementView.chkEIInterface.tooltip"));
+        ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
+        chkPartialWing.setText(I18N.getString("BAEnhancementView.chkPartialWing.text"));
+        chkPartialWing.setToolTipText(I18N.getString("BAEnhancementView.chkPartialWing.tooltip"));
+        chkJumpBooster.setText(I18N.getString("BAEnhancementView.chkJumpBooster.text"));
+        chkJumpBooster.setToolTipText(I18N.getString("BAEnhancementView.chkJumpBooster.tooltip"));
+        chkMechanicalJumpBooster.setText(I18N.getString("BAEnhancementView.chkMechJumpBooster.text"));
+        chkMechanicalJumpBooster.setToolTipText(I18N.getString("BAEnhancementView.chkMechJumpBooster.tooltip"));
+        chkMyomerBooster.setText(I18N.getString("BAEnhancementView.chkMyomerBooster.text"));
+        chkMyomerBooster.setToolTipText(I18N.getString("BAEnhancementView.chkMyomerBooster.tooltip"));
+        chkDNICockpitMod.setText(I18N.getString("BAEnhancementView.chkDNICockpitMod.text"));
+        chkDNICockpitMod.setToolTipText(I18N.getString("BAEnhancementView.chkDNICockpitMod.tooltip"));
+        chkEIInterface.setText(I18N.getString("BAEnhancementView.chkEIInterface.text"));
+        chkEIInterface.setToolTipText(I18N.getString("BAEnhancementView.chkEIInterface.tooltip"));
 
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0;
-        gbc.anchor = GridBagConstraints.NORTHWEST;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
         gbc.insets = STANDARD_INSETS;
-        // a little padding; these checkboxes are awfully tight otherwise
-        gbc.ipadx = 3;
-        gbc.ipady = 3;
 
+        gbc.gridx = 0;
+        gbc.weightx = 1;
         add(chkPartialWing, gbc);
         add(chkJumpBooster, gbc);
         add(chkMechanicalJumpBooster, gbc);

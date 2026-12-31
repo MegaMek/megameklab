@@ -46,9 +46,9 @@ import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
@@ -74,7 +74,7 @@ import megameklab.ui.util.TechComboBox;
  * Chassis panel for support vehicles
  */
 public class SVChassisView extends BuildView implements ActionListener, ChangeListener {
-
+    private final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
     private final List<SVBuildListener> listeners = new CopyOnWriteArrayList<>();
 
     public void addListener(SVBuildListener l) {
@@ -132,8 +132,35 @@ public class SVChassisView extends BuildView implements ActionListener, ChangeLi
     private final JComboBox<String> cbFireControl = new JComboBox<>();
     private final JSpinner spnFireConWt = new JSpinner(spnFireConWtModel);
     private final JCheckBox chkDNICockpitMod = new JCheckBox();
-
-    private final JPanel omniPanel = new JPanel();
+    private final JLabel lblBaseChassisTurretWeight = new JLabel(
+          I18N.getString("SVChassisView.lblBaseChassisTurretWeight.text"),
+        SwingConstants.CENTER
+    );
+    private final JLabel lblTurret1Wt = createLabel(
+          I18N,
+          "lblTurret1Wt",
+          "SVChassisView.spnTurret1Wt.text",
+          "CVChassisView.spnTurretWt.tooltip"
+    );
+    private final JLabel lblTurret2Wt = createLabel(
+          I18N,
+          "lblTurret2Wt",
+          "SVChassisView.spnTurret2Wt.text",
+          "CVChassisView.spnTurret2Wt.tooltip"
+    );
+    private final JLabel lblSponsonPintleWt = createLabel(
+          I18N,
+          "lblSponsonPintleWt",
+          "SVChassisView.spnSponsonPintleWt.text",
+          "SVChassisView.spnSponsonPintleWt.tooltip"
+    );
+    private final JLabel lblFireConWt = createLabel(
+          I18N,
+          "lblFireConWt",
+          "SVChassisView.spnFireConWt.text",
+          "SVChassisView.spnFireConWt.tooltip"
+    );
+    private final JButton btnResetChassis = new JButton(I18N.getString("SVChassisView.btnResetChassis.text"));
 
     private final ITechManager techManager;
 
@@ -144,231 +171,204 @@ public class SVChassisView extends BuildView implements ActionListener, ChangeLi
     }
 
     private void initUI() {
-        ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
         for (TestSupportVehicle.SVType t : TestSupportVehicle.SVType.values()) {
-            typeNames.put(t, resourceMap.getString("SVType." + t.toString()));
+            typeNames.put(t, I18N.getString("SVType." + t.toString()));
         }
-        turretNames = resourceMap.getString("CVChassisView.turrets.values").split(",");
-        final String[] fireConNames = resourceMap.getString("SVChassisView.fireCon.values").split(",");
+        turretNames = I18N.getString("CVChassisView.turrets.values").split(",");
+        final String[] fireConNames = I18N.getString("SVChassisView.fireCon.values").split(",");
         cbFireControl.setModel(new DefaultComboBoxModel<>(fireConNames));
 
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-
-        gbc.gridx = 0;
-        gbc.gridy = 0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.anchor = GridBagConstraints.WEST;
-        add(createLabel(resourceMap, "lblTonnage", "SVChassisView.spnTonnage.text",
-              "SVChassisView.spnTonnage.tooltip"), gbc);
-        gbc.gridx = 1;
-        spnTonnage.setToolTipText(resourceMap.getString("SVChassisView.spnTonnage.tooltip"));
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
+
+        gbc.gridy = 0;
+        add(createLabel(
+              I18N,
+              "lblTonnage",
+              "SVChassisView.spnTonnage.text",
+              "SVChassisView.spnTonnage.tooltip"
+        ), gbc);
+        gbc.weightx = 1;
+        spnTonnage.setToolTipText(I18N.getString("SVChassisView.spnTonnage.tooltip"));
         add(spnTonnage, gbc);
         spnTonnage.addChangeListener(this);
-
-        gbc.gridx = 2;
-        chkSmall.setText(resourceMap.getString("SVChassisView.chkSmall.text"));
-        chkSmall.setToolTipText(resourceMap.getString("SVChassisView.chkSmall.tooltip"));
+        gbc.weightx = 0;
+        chkSmall.setText(I18N.getString("SVChassisView.chkSmall.text"));
+        chkSmall.setToolTipText(I18N.getString("SVChassisView.chkSmall.tooltip"));
         add(chkSmall, gbc);
         chkSmall.setActionCommand(ACTION_SMALL);
         chkSmall.addActionListener(this);
+
+        gbc.gridy++;
+        add(createLabel(
+              I18N,
+              "lblStructureTechRating",
+              "SVChassisView.cbStructureTechRating.text",
+              "SVChassisView.cbStructureTechRating.tooltip"
+        ), gbc);
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
+        gbc.weightx = 1;
         for (TechRating r : TechRating.values()) {
             cbStructureTechRating.addItem(r);
         }
-        gbc.gridx = 0;
-        gbc.gridwidth = 2;
-        gbc.gridy++;
-        add(createLabel(resourceMap, "lblStructureTechRating", "SVChassisView.cbStructureTechRating.text",
-              "SVChassisView.cbStructureTechRating.tooltip"), gbc);
-        gbc.gridx = 2;
-        gbc.gridwidth = 1;
-        cbStructureTechRating.setToolTipText(resourceMap.getString("SVChassisView.cbStructureTechRating.tooltip"));
+        cbStructureTechRating.setToolTipText(I18N.getString("SVChassisView.cbStructureTechRating.tooltip"));
         add(cbStructureTechRating, gbc);
         cbStructureTechRating.setActionCommand(ACTION_STRUCTURE_RATING);
         cbStructureTechRating.addActionListener(this);
 
-        SV_TYPES.forEach(cbType::addItem);
-        gbc.gridx = 0;
-        gbc.gridwidth = 1;
         gbc.gridy++;
-        add(createLabel(resourceMap, "lblType", "SVChassisView.cbType.text",
-              "SVChassisView.cbType.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridwidth = 2;
-        cbType.setToolTipText(resourceMap.getString("SVChassisView.cbType.tooltip"));
+        gbc.gridwidth = 1;
+        gbc.weightx = 0;
+        add(createLabel(
+              I18N,
+              "lblType",
+              "SVChassisView.cbType.text",
+              "SVChassisView.cbType.tooltip"
+        ), gbc);
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
+        gbc.weightx = 1;
+        SV_TYPES.forEach(cbType::addItem);
+        cbType.setToolTipText(I18N.getString("SVChassisView.cbType.tooltip"));
         add(cbType, gbc);
         cbType.setActionCommand(ACTION_TYPE);
         cbType.addActionListener(this);
 
-        cbEngine.setModel(new DefaultComboBoxModel<>(TestSupportVehicle.SVEngine.values()));
-        gbc.gridx = 0;
-        gbc.gridwidth = 1;
         gbc.gridy++;
-        add(createLabel(resourceMap, "lblEngine", "SVChassisView.cbEngine.text",
-              "SVChassisView.cbEngine.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridwidth = 2;
-        cbEngine.setToolTipText(resourceMap.getString("SVChassisView.cbEngine.tooltip"));
+        gbc.gridwidth = 1;
+        gbc.weightx = 0;
+        add(createLabel(
+              I18N,
+              "lblEngine",
+              "SVChassisView.cbEngine.text",
+              "SVChassisView.cbEngine.tooltip"
+        ), gbc);
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
+        gbc.weightx = 1;
+        cbEngine.setModel(new DefaultComboBoxModel<>(TestSupportVehicle.SVEngine.values()));
+        cbEngine.setToolTipText(I18N.getString("SVChassisView.cbEngine.tooltip"));
         add(cbEngine, gbc);
         cbEngine.setActionCommand(ACTION_ENGINE);
         cbEngine.addActionListener(this);
+
+        gbc.gridy++;
+        gbc.gridwidth = 1;
+        gbc.weightx = 0;
+        add(createLabel(
+              I18N,
+              "lblEngineTechRating",
+              "SVChassisView.cbEngineTechRating.text",
+              "SVChassisView.cbEngineTechRating.tooltip"
+        ), gbc);
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
+        gbc.weightx = 1;
         for (TechRating r : TechRating.values()) {
             cbEngineTechRating.addItem(r);
         }
-        gbc.gridx = 0;
-        gbc.gridwidth = 2;
-        gbc.gridy++;
-        add(createLabel(resourceMap, "lblEngineTechRating", "SVChassisView.cbEngineTechRating.text",
-              "SVChassisView.cbEngineTechRating.tooltip"), gbc);
-        gbc.gridx = 2;
-        gbc.gridwidth = 1;
-        cbEngineTechRating.setToolTipText(resourceMap.getString("SVChassisView.cbEngineTechRating.tooltip"));
+        cbEngineTechRating.setToolTipText(I18N.getString("SVChassisView.cbEngineTechRating.tooltip"));
         add(cbEngineTechRating, gbc);
         cbEngineTechRating.setActionCommand(ACTION_ENGINE_RATING);
         cbEngineTechRating.addActionListener(this);
 
-        gbc.gridx = 0;
         gbc.gridy++;
         gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblTurrets", "CVChassisView.cbTurrets.text",
-              "CVChassisView.cbTurrets.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridwidth = 2;
-        cbTurrets.setToolTipText(resourceMap.getString("CVChassisView.cbTurrets.tooltip"));
+        gbc.weightx = 0;
+        add(createLabel(
+              I18N,
+              "lblTurrets",
+              "CVChassisView.cbTurrets.text",
+              "CVChassisView.cbTurrets.tooltip"
+        ), gbc);
+        gbc.weightx = 1;
+        cbTurrets.setToolTipText(I18N.getString("CVChassisView.cbTurrets.tooltip"));
         add(cbTurrets, gbc);
         cbTurrets.setActionCommand(ACTION_TURRET_CONFIG);
         cbTurrets.addActionListener(this);
-
-        gbc.gridx = 1;
-        gbc.gridy++;
-        gbc.gridwidth = 1;
-        chkSponson.setText(resourceMap.getString("SVChassisView.chkSponson.text"));
-        chkSponson.setToolTipText(resourceMap.getString("SVChassisView.chkSponson.tooltip"));
+        gbc.weightx = 0;
+        chkSponson.setText(I18N.getString("SVChassisView.chkSponson.text"));
+        chkSponson.setToolTipText(I18N.getString("SVChassisView.chkSponson.tooltip"));
         add(chkSponson, gbc);
         chkSponson.setActionCommand(ACTION_SPONSON);
         chkSponson.addActionListener(this);
 
-        gbc.gridx = 0;
         gbc.gridy++;
         gbc.gridwidth = 1;
-        lblPintle.setText(resourceMap.getString("SVChassisView.lblPintle.text"));
+        gbc.weightx = 0;
+        lblPintle.setText(I18N.getString("SVChassisView.lblPintle.text"));
         add(lblPintle, gbc);
-        gbc.gridx = 1;
-        chkPintleLeft.setText(resourceMap.getString("SVChassisView.chkPintleLeft.text"));
-        chkPintleLeft.setToolTipText(resourceMap.getString("SVChassisView.chkPintle.tooltip"));
+        chkPintleLeft.setText(I18N.getString("SVChassisView.chkPintleLeft.text"));
+        chkPintleLeft.setToolTipText(I18N.getString("SVChassisView.chkPintle.tooltip"));
         chkPintleLeft.setActionCommand(ACTION_PINTLE_LEFT);
         add(chkPintleLeft, gbc);
         chkPintleLeft.addActionListener(this);
-        gbc.gridx = 2;
-        chkPintleRight.setText(resourceMap.getString("SVChassisView.chkPintleRight.text"));
-        chkPintleRight.setToolTipText(resourceMap.getString("SVChassisView.chkPintle.tooltip"));
+        chkPintleRight.setText(I18N.getString("SVChassisView.chkPintleRight.text"));
+        chkPintleRight.setToolTipText(I18N.getString("SVChassisView.chkPintle.tooltip"));
         add(chkPintleRight, gbc);
         chkPintleRight.setActionCommand(ACTION_PINTLE_RIGHT);
         chkPintleRight.addActionListener(this);
+
         gbc.gridy++;
-        gbc.gridx = 1;
-        chkPintleFront.setText(resourceMap.getString("SVChassisView.chkPintleFront.text"));
-        chkPintleFront.setToolTipText(resourceMap.getString("SVChassisView.chkPintle.tooltip"));
+        add(new JLabel(), gbc);
+        chkPintleFront.setText(I18N.getString("SVChassisView.chkPintleFront.text"));
+        chkPintleFront.setToolTipText(I18N.getString("SVChassisView.chkPintle.tooltip"));
         add(chkPintleFront, gbc);
         chkPintleFront.setActionCommand(ACTION_PINTLE_FRONT);
         chkPintleFront.addActionListener(this);
-        gbc.gridx = 2;
-        chkPintleRear.setText(resourceMap.getString("SVChassisView.chkPintleRear.text"));
-        chkPintleRear.setToolTipText(resourceMap.getString("SVChassisView.chkPintle.tooltip"));
+        chkPintleRear.setText(I18N.getString("SVChassisView.chkPintleRear.text"));
+        chkPintleRear.setToolTipText(I18N.getString("SVChassisView.chkPintle.tooltip"));
         add(chkPintleRear, gbc);
         chkPintleRear.setActionCommand(ACTION_PINTLE_REAR);
         chkPintleRear.addActionListener(this);
 
         gbc.gridx = 0;
-        gbc.gridy++;
+        gbc.gridy = 8;
         gbc.gridwidth = 1;
-        add(createLabel(resourceMap, "lblFireCon", "SVChassisView.cbFireCon.text",
-              "SVChassisView.cbFireCon.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridwidth = 2;
-        cbFireControl.setToolTipText(resourceMap.getString("SVChassisView.cbFireCon.tooltip"));
+        gbc.weightx = 0;
+        add(createLabel(
+              I18N,
+              "lblFireCon",
+              "SVChassisView.cbFireCon.text",
+              "SVChassisView.cbFireCon.tooltip"
+        ), gbc);
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        add(new JLabel(), gbc);
+        add(new JLabel(), gbc);
+        add(lblTurret1Wt, gbc);
+        add(lblTurret2Wt, gbc);
+        add(lblSponsonPintleWt, gbc);
+        add(lblFireConWt, gbc);
+
+        gbc.gridx++;
+        gbc.gridy = 8;
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
+        gbc.weightx = 1;
+        cbFireControl.setToolTipText(I18N.getString("SVChassisView.cbFireCon.tooltip"));
         add(cbFireControl, gbc);
         cbFireControl.setActionCommand(ACTION_FIRE_CONTROL);
         cbFireControl.addActionListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 3;
-        chkDNICockpitMod.setText(resourceMap.getString("SVChassisView.chkDNICockpitMod.text"));
-        chkDNICockpitMod.setToolTipText(resourceMap.getString("SVChassisView.chkDNICockpitMod.tooltip"));
+        gbc.gridy = GridBagConstraints.RELATIVE;
+        chkDNICockpitMod.setText(I18N.getString("SVChassisView.chkDNICockpitMod.text"));
+        chkDNICockpitMod.setToolTipText(I18N.getString("SVChassisView.chkDNICockpitMod.tooltip"));
         add(chkDNICockpitMod, gbc);
         chkDNICockpitMod.setActionCommand(ACTION_DNI_COCKPIT);
         chkDNICockpitMod.addActionListener(this);
-
-        initOmniPanel(resourceMap);
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = GridBagConstraints.REMAINDER;
-        add(omniPanel, gbc);
-    }
-
-    private void initOmniPanel(final ResourceBundle resourceMap) {
-        omniPanel.setLayout(new GridBagLayout());
-
-        final GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.anchor = GridBagConstraints.WEST;
-
-        gbc.gridwidth = GridBagConstraints.REMAINDER;
-        omniPanel.add(new JLabel(resourceMap.getString("SVChassisView.lblBaseChassisTurretWeight.text")), gbc);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 1;
-        omniPanel.add(createLabel(resourceMap, "lblTurret1Wt", "SVChassisView.spnTurret1Wt.text",
-              "CVChassisView.spnTurretWt.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridwidth = 2;
-        spnChassisTurretWt.setToolTipText(resourceMap.getString("CVChassisView.spnTurretWt.tooltip"));
-        omniPanel.add(spnChassisTurretWt, gbc);
+        add(lblBaseChassisTurretWeight, gbc);
+        spnChassisTurretWt.setToolTipText(I18N.getString("CVChassisView.spnTurretWt.tooltip"));
+        add(spnChassisTurretWt, gbc);
         spnChassisTurretWt.addChangeListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 1;
-        omniPanel.add(createLabel(resourceMap, "lblTurret2Wt", "SVChassisView.spnTurret2Wt.text",
-              "CVChassisView.spnTurret2Wt.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridwidth = 2;
-        spnChassisTurret2Wt.setToolTipText(resourceMap.getString("CVChassisView.spnTurret2Wt.tooltip"));
-        omniPanel.add(spnChassisTurret2Wt, gbc);
+        spnChassisTurret2Wt.setToolTipText(I18N.getString("CVChassisView.spnTurret2Wt.tooltip"));
+        add(spnChassisTurret2Wt, gbc);
         spnChassisTurret2Wt.addChangeListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 1;
-        omniPanel.add(createLabel(resourceMap, "lblSponsonPintleWt", "SVChassisView.spnSponsonPintleWt.text",
-              "SVChassisView.spnSponsonPintleWt.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridwidth = 2;
-        spnChassisSponsonPintleWt.setToolTipText(resourceMap.getString("SVChassisView.spnSponsonPintleWt.tooltip"));
-        omniPanel.add(spnChassisSponsonPintleWt, gbc);
+        spnChassisSponsonPintleWt.setToolTipText(I18N.getString("SVChassisView.spnSponsonPintleWt.tooltip"));
+        add(spnChassisSponsonPintleWt, gbc);
         spnChassisSponsonPintleWt.addChangeListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 1;
-        omniPanel.add(createLabel(resourceMap, "lblFireConWt", "SVChassisView.spnFireConWt.text",
-              "SVChassisView.spnFireConWt.tooltip"), gbc);
-        gbc.gridx = 1;
-        gbc.gridwidth = 2;
-        spnFireConWt.setToolTipText(resourceMap.getString("SVChassisView.spnFireConWt.tooltip"));
-        omniPanel.add(spnFireConWt, gbc);
+        spnFireConWt.setToolTipText(I18N.getString("SVChassisView.spnFireConWt.tooltip"));
+        add(spnFireConWt, gbc);
         spnFireConWt.addChangeListener(this);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = GridBagConstraints.REMAINDER;
-        JButton btnResetChassis = new JButton(resourceMap.getString("SVChassisView.btnResetChassis.text"));
-        btnResetChassis.setToolTipText(resourceMap.getString("SVChassisView.btnResetChassis.tooltip"));
-        omniPanel.add(btnResetChassis, gbc);
+        btnResetChassis.setToolTipText(I18N.getString("SVChassisView.btnResetChassis.tooltip"));
+        add(btnResetChassis, gbc);
         btnResetChassis.setActionCommand(ACTION_RESET_CHASSIS);
         btnResetChassis.addActionListener(this);
     }
@@ -556,19 +556,34 @@ public class SVChassisView extends BuildView implements ActionListener, ChangeLi
             spnFireConWtModel.setValue(entity.getBaseChassisFireConWeight());
         }
 
-        omniPanel.setVisible(true);
+        lblBaseChassisTurretWeight.setEnabled(entity.isOmni());
+        lblTurret1Wt.setEnabled(!entity.isAero() && entity.isOmni()
+              && (cbTurrets.getSelectedIndex() > SVBuildListener.TURRET_NONE));
         spnChassisTurretWt.setEnabled(!entity.isAero() && entity.isOmni()
               && (cbTurrets.getSelectedIndex() > SVBuildListener.TURRET_NONE));
+        lblTurret2Wt.setEnabled(!entity.isAero() && entity.isOmni()
+              && Integer.valueOf(SVBuildListener.TURRET_DUAL).equals(cbTurrets.getSelectedItem()));
         spnChassisTurret2Wt.setEnabled(!entity.isAero() && entity.isOmni()
               && Integer.valueOf(SVBuildListener.TURRET_DUAL).equals(cbTurrets.getSelectedItem()));
-        spnChassisSponsonPintleWt.setEnabled(!entity.isAero()
+        lblSponsonPintleWt.setEnabled(!entity.isAero()
+              && entity.isOmni()
               && (chkSponson.isSelected()
               || chkPintleLeft.isSelected()
               || chkPintleRight.isSelected()
               || chkPintleFront.isSelected()
               || chkPintleRear.isSelected()));
+        spnChassisSponsonPintleWt.setEnabled(!entity.isAero()
+              && entity.isOmni()
+              && (chkSponson.isSelected()
+              || chkPintleLeft.isSelected()
+              || chkPintleRight.isSelected()
+              || chkPintleFront.isSelected()
+              || chkPintleRear.isSelected()));
+        lblFireConWt.setEnabled(entity.isOmni() && (cbFireControl.getSelectedIndex()
+              > SVBuildListener.FIRE_CONTROL_NONE));
         spnFireConWt.setEnabled(entity.isOmni() && (cbFireControl.getSelectedIndex()
               > SVBuildListener.FIRE_CONTROL_NONE));
+        btnResetChassis.setEnabled(entity.isOmni());
 
         chkDNICockpitMod.removeActionListener(this);
         chkDNICockpitMod.setSelected(entity.hasDNICockpitMod());
@@ -595,7 +610,7 @@ public class SVChassisView extends BuildView implements ActionListener, ChangeLi
         chkDNICockpitMod.removeActionListener(this);
         EquipmentType dniEquipment = EquipmentType.get("DNICockpitModification");
         boolean isLegal = (dniEquipment != null) && techManager.isLegal(dniEquipment);
-        chkDNICockpitMod.setVisible(isLegal);
+        chkDNICockpitMod.setEnabled(isLegal);
         if (!isLegal && chkDNICockpitMod.isSelected()) {
             chkDNICockpitMod.setSelected(false);
             listeners.forEach(l -> l.dniCockpitModChanged(false));
@@ -658,12 +673,12 @@ public class SVChassisView extends BuildView implements ActionListener, ChangeLi
         final boolean showPintle = TestSupportVehicle.pintleLegal((TestSupportVehicle.SVType) cbType.getSelectedItem(),
               chkSmall.isSelected())
               && techManager.isLegal(EquipmentType.get(EquipmentTypeLookup.PINTLE_TURRET));
-        chkSponson.setVisible(showSponson);
-        lblPintle.setVisible(showPintle);
-        chkPintleLeft.setVisible(showPintle);
-        chkPintleRight.setVisible(showPintle);
-        chkPintleFront.setVisible(showPintle);
-        chkPintleRear.setVisible(showPintle);
+        chkSponson.setEnabled(showSponson);
+        lblPintle.setEnabled(showPintle);
+        chkPintleLeft.setEnabled(showPintle);
+        chkPintleRight.setEnabled(showPintle);
+        chkPintleFront.setEnabled(showPintle);
+        chkPintleRear.setEnabled(showPintle);
     }
 
     /**

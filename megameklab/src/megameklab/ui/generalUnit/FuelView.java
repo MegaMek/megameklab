@@ -83,13 +83,22 @@ public class FuelView extends BuildView implements ActionListener, ChangeListene
     private final SpinnerNumberModel spnFuelCapacityModel = new SpinnerNumberModel(0, 0, 1000000, 1);
     private final JSpinner spnFuel = new JSpinner(spnFuelModel);
     private final JSpinner spnFuelCapacity = new JSpinner(spnFuelCapacityModel);
-    private final JLabel lblFuelMass = new JLabel(I18N.getString("FuelView.spnFuel.text"), SwingConstants.RIGHT);
+    private final JLabel lblFuelMass = createLabel(
+          I18N,
+          "lblFuelMass",
+          "FuelView.lblFuelMass.text",
+          "FuelView.lblFuelMass.tooltip"
+    );
     private final JLabel lblFuelPoints = new JLabel("", SwingConstants.RIGHT);
     private final JLabel gameTurnsInfo = new SmallFontHelpTextLabel(SwingConstants.CENTER);
-
     private final JLabel burnDaysInfo = new SmallFontHelpTextLabel(SwingConstants.CENTER);
 
-    private final JLabel lblFuelType = new JLabel(I18N.getString("FuelView.cbFuelType.text"), SwingConstants.RIGHT);
+    private final JLabel lblFuelType = createLabel(
+          I18N,
+          "lblFuelType",
+          "FuelView.lblFuelType.text",
+          "FuelView.lblFuelType.tooltip"
+    );
     private final CustomComboBox<FuelType> cbFuelType = new CustomComboBox<>(
           new FuelType[] { FuelType.PETROCHEMICALS, FuelType.ALCOHOL, FuelType.NATURAL_GAS },
           ft -> I18N.getString("FuelView.FuelType." + ft)
@@ -102,38 +111,33 @@ public class FuelView extends BuildView implements ActionListener, ChangeListene
     }
 
     private void initUI() {
-        spnFuel.setToolTipText(I18N.getString("FuelView.spnFuel.tooltip"));
+        spnFuel.setToolTipText(I18N.getString("FuelView.lblFuelMass.tooltip"));
         spnFuel.addChangeListener(this);
         spnFuelCapacity.setToolTipText(I18N.getString("FuelView.lblFuelPoints.tooltip"));
         spnFuelCapacity.addChangeListener(this);
         gameTurnsInfo.setToolTipText(I18N.getString("FuelView.gameTurns.tooltip"));
         burnDaysInfo.setToolTipText(I18N.getString("FuelView.burnDays.tooltip"));
         cbFuelType.setPrototypeDisplayValue(FuelType.PETROCHEMICALS);
-        cbFuelType.setToolTipText(I18N.getString("FuelView.cbFuelType.tooltip"));
+        cbFuelType.setToolTipText(I18N.getString("FuelView.lblFuelType.tooltip"));
         cbFuelType.addActionListener(this);
 
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
         gbc.insets = STANDARD_INSETS;
-        gbc.gridy = 0;
 
-        gbc.gridy++;
+        gbc.gridx = 0;
         add(lblFuelType, gbc);
-        add(cbFuelType, gbc);
-
-        gbc.gridy++;
         add(lblFuelMass, gbc);
-        add(spnFuel, gbc);
-
-        gbc.gridy++;
         add(lblFuelPoints, gbc);
-        add(spnFuelCapacity, gbc);
 
-        gbc.gridwidth = 2;
-        gbc.gridy++;
+        gbc.gridx++;
+        gbc.weightx = 1;
+        add(cbFuelType, gbc);
+        add(spnFuel, gbc);
+        add(spnFuelCapacity, gbc);
         add(gameTurnsInfo, gbc);
-        gbc.gridy++;
         add(burnDaysInfo, gbc);
     }
 
@@ -164,6 +168,7 @@ public class FuelView extends BuildView implements ActionListener, ChangeListene
 
     private void setFromAero(Aero aero) {
         lblFuelPoints.setText(I18N.getString("FuelView.lblFuelPoints.text"));
+        lblFuelPoints.setToolTipText(I18N.getString("FuelView.lblFuelPoints.tooltip"));
         spnFuelCapacity.setToolTipText(I18N.getString("FuelView.lblFuelPoints.tooltip"));
 
         gameTurnsInfo.setVisible(!((aero instanceof FixedWingSupport fixedWingSupport)
@@ -214,7 +219,10 @@ public class FuelView extends BuildView implements ActionListener, ChangeListene
     }
 
     private void setFromTank(Tank tank) {
+        lblFuelMass.setEnabled(tank.fuelTonnagePer100km() > 0);
         lblFuelPoints.setText(I18N.getString("FuelView.lblRange.text"));
+        lblFuelPoints.setToolTipText(I18N.getString("FuelView.lblRange.tooltip"));
+        lblFuelPoints.setEnabled(tank.fuelTonnagePer100km() > 0);
         spnFuelCapacity.setToolTipText(I18N.getString("FuelView.lblRange.tooltip"));
         spnFuel.setEnabled(tank.fuelTonnagePer100km() > 0);
         spnFuelCapacity.setEnabled(tank.fuelTonnagePer100km() > 0);

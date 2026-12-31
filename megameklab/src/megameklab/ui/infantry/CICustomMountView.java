@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2025-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -51,17 +51,16 @@ import megamek.common.units.EntityMovementMode;
 import megamek.common.units.InfantryMount;
 import megameklab.ui.EntitySource;
 import megameklab.ui.generalUnit.BuildView;
-import megameklab.ui.generalUnit.StandardBuildLabel;
 import megameklab.ui.util.CustomComboBox;
 import megameklab.ui.util.RefreshListener;
-import megameklab.ui.util.WidthControlComponent;
 
 public class CICustomMountView extends BuildView implements ChangeListener {
-
     final static int MAX_MOUNT_VALUES = 10000;
 
     private RefreshListener refresh = null;
     private final EntitySource entitySource;
+
+    private final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
 
     final JTextField txtMountName = new JTextField();
     private final JComboBox<InfantryMount.BeastSize> cbSize = new CustomComboBox<>(InfantryMount.BeastSize::displayName);
@@ -71,14 +70,27 @@ public class CICustomMountView extends BuildView implements ChangeListener {
     private final JSpinner spnInfantryBonus = new JSpinner();
     private final JSpinner spnVehicleBonus = new JSpinner();
     private final JSpinner spnDamageDivisor = new JSpinner();
-    private final JLabel lblMaxWaterDepth = new StandardBuildLabel();
+    private final JLabel lblMaxWaterDepth = createLabel(
+          I18N,
+          "lblMaxWaterDepth",
+          "CIMountView.lblMaxWaterDepth.text",
+          "CIMountView.lblMaxWaterDepth.tooltip"
+    );
     private final JSpinner spnMaxWaterDepth = new JSpinner();
-    private final JLabel lblSecondaryGround = new StandardBuildLabel();
+    private final JLabel lblSecondaryGround = createLabel(
+          I18N,
+          "lblSecondaryGround",
+          "CIMountView.lblSecondaryGround.text",
+          "CIMountView.lblSecondaryGround.tooltip"
+    );
     private final JSpinner spnSecondaryGround = new JSpinner();
-    private final JLabel lblUWEndurance = new StandardBuildLabel();
+    private final JLabel lblUnderwaterEndurance = createLabel(
+          I18N,
+          "lblUnderwaterEndurance",
+          "CIMountView.lblUnderwaterEndurance.text",
+          "CIMountView.lblUnderwaterEndurance.tooltip"
+    );
     private final JSpinner spnUWEndurance = new JSpinner();
-
-    private final ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
 
     private final CIMountView mountView;
 
@@ -91,40 +103,82 @@ public class CICustomMountView extends BuildView implements ChangeListener {
     private void setUpPanels() {
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.anchor = GridBagConstraints.WEST;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = BuildView.STANDARD_INSETS;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
 
-        gbc.gridy = 0;
-        add(new StandardBuildLabel(resourceMap.getString("CIMountView.txtMountName.text")), gbc);
-        txtMountName.setToolTipText(resourceMap.getString("CIMountView.txtMountName.tooltip"));
+        gbc.gridx = 0;
+        add(createLabel(
+              I18N,
+              "lblMountName",
+              "CIMountView.lblMountName.text",
+              "CIMountView.lblMountName.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblSize",
+              "CIMountView.lblSize.text",
+              "CIMountView.lblSize.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblWeight",
+              "CIMountView.lblWeight.text",
+              "CIMountView.lblWeight.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblMovementPoints",
+              "CIMountView.lblMovementPoints.text",
+              "CIMountView.lblMovementPoints.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblMovementMode",
+              "CIMountView.lblMovementMode.text",
+              "CIMountView.lblMovementMode.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblInfantryBonus",
+              "CIMountView.lblInfantryBonus.text",
+              "CIMountView.lblInfantryBonus.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblVehicleBonus",
+              "CIMountView.lblVehicleBonus.text",
+              "CIMountView.lblVehicleBonus.tooltip"
+        ), gbc);
+        add(createLabel(
+              I18N,
+              "lblDamageDivisor",
+              "CIMountView.lblDamageDivisor.text",
+              "CIMountView.lblDamageDivisor.tooltip"
+        ), gbc);
+        add(lblMaxWaterDepth, gbc);
+        add(lblSecondaryGround, gbc);
+        add(lblUnderwaterEndurance, gbc);
+
+        gbc.gridx++;
+        gbc.weightx = 1;
+        txtMountName.setToolTipText(I18N.getString("CIMountView.lblMountName.tooltip"));
         txtMountName.addCaretListener(ev -> mountView.checkValid());
         add(txtMountName, gbc);
-
-        gbc.gridy++;
-        add(new StandardBuildLabel(resourceMap.getString("CIMountView.cbSize.text")), gbc);
-        cbSize.setToolTipText(resourceMap.getString("CIMountView.cbSize.tooltip"));
+        cbSize.setToolTipText(I18N.getString("CIMountView.lblSize.tooltip"));
         for (var size : InfantryMount.BeastSize.values()) {
             cbSize.addItem(size);
         }
         add(cbSize, gbc);
-
-        gbc.gridy++;
-        add(new StandardBuildLabel(resourceMap.getString("CIMountView.txtWeight.text")), gbc);
-        txtWeight.setToolTipText(resourceMap.getString("CIMountView.txtWeight.tooltip"));
+        txtWeight.setToolTipText(I18N.getString("CIMountView.lblWeight.tooltip"));
+        txtWeight.setHorizontalAlignment(JTextField.RIGHT);
         txtWeight.addCaretListener(ev -> mountView.checkValid());
         add(txtWeight, gbc);
-
-        gbc.gridy++;
-        add(new StandardBuildLabel(resourceMap.getString("CIMountView.spnMovementPoints.text")), gbc);
-        spnMovementPoints.setToolTipText(resourceMap.getString("CIMountView.spnMovementPoints.tooltip"));
+        spnMovementPoints.setToolTipText(I18N.getString("CIMountView.lblMovementPoints.tooltip"));
         initializeSpinner(spnMovementPoints);
         spnMovementPoints.setModel(new SpinnerNumberModel(1, 1, MAX_MOUNT_VALUES, 1));
         add(spnMovementPoints, gbc);
-
-        gbc.gridy++;
-        add(new StandardBuildLabel(resourceMap.getString("CIMountView.cbMovementMode.text")), gbc);
-        cbMovementMode.setToolTipText(resourceMap.getString("CIMountView.cbMovementMode.tooltip"));
+        cbMovementMode.setToolTipText(I18N.getString("CIMountView.lblMovementMode.tooltip"));
         cbMovementMode.addItem(EntityMovementMode.INF_LEG);
         cbMovementMode.addItem(EntityMovementMode.INF_JUMP);
         cbMovementMode.addItem(EntityMovementMode.VTOL);
@@ -132,55 +186,30 @@ public class CICustomMountView extends BuildView implements ChangeListener {
         cbMovementMode.addItem(EntityMovementMode.SUBMARINE);
         cbMovementMode.addItemListener(ev -> movementModeChanged());
         add(cbMovementMode, gbc);
-
-        gbc.gridy++;
-        add(new StandardBuildLabel(resourceMap.getString("CIMountView.spnInfantryBonus.text")), gbc);
-        spnInfantryBonus.setToolTipText(resourceMap.getString("CIMountView.spnInfantryBonus.tooltip"));
+        spnInfantryBonus.setToolTipText(I18N.getString("CIMountView.lblInfantryBonus.tooltip"));
         initializeSpinner(spnInfantryBonus);
         spnInfantryBonus.setModel(new SpinnerNumberModel(0, 0, MAX_MOUNT_VALUES, 1));
         add(spnInfantryBonus, gbc);
-
-        gbc.gridy++;
-        add(new StandardBuildLabel(resourceMap.getString("CIMountView.spnVehicleBonus.text")), gbc);
-        spnVehicleBonus.setToolTipText(resourceMap.getString("CIMountView.spnVehicleBonus.tooltip"));
+        spnVehicleBonus.setToolTipText(I18N.getString("CIMountView.lblVehicleBonus.tooltip"));
         initializeSpinner(spnVehicleBonus);
         spnVehicleBonus.setModel(new SpinnerNumberModel(0, 0, MAX_MOUNT_VALUES, 1));
         add(spnVehicleBonus, gbc);
-
-        gbc.gridy++;
-        add(new StandardBuildLabel(resourceMap.getString("CIMountView.spnDamageDivisor.text")), gbc);
-        spnDamageDivisor.setToolTipText(resourceMap.getString("CIMountView.spnDamageDivisor.tooltip"));
+        spnDamageDivisor.setToolTipText(I18N.getString("CIMountView.lblDamageDivisor.tooltip"));
         initializeSpinner(spnDamageDivisor);
         spnDamageDivisor.setModel(new SpinnerNumberModel(1.0, 1.0, MAX_MOUNT_VALUES, 0.5));
         add(spnDamageDivisor, gbc);
-
-        gbc.gridy++;
-        lblMaxWaterDepth.setText(resourceMap.getString("CIMountView.spnMaxWaterDepth.text"));
-        add(lblMaxWaterDepth, gbc);
-        spnMaxWaterDepth.setToolTipText(resourceMap.getString("CIMountView.spnMaxWaterDepth.tooltip"));
+        spnMaxWaterDepth.setToolTipText(I18N.getString("CIMountView.lblMaxWaterDepth.tooltip"));
         spnMaxWaterDepth.setModel(new SpinnerNumberModel(0, 0, MAX_MOUNT_VALUES, 1));
         initializeSpinner(spnMaxWaterDepth);
         add(spnMaxWaterDepth, gbc);
-
-        gbc.gridy++;
-        lblSecondaryGround.setText(resourceMap.getString("CIMountView.spnSecondaryGround.text"));
-        add(lblSecondaryGround, gbc);
-        spnSecondaryGround.setToolTipText(resourceMap.getString("CIMountView.spnSecondaryGround.tooltip"));
+        spnSecondaryGround.setToolTipText(I18N.getString("CIMountView.lblSecondaryGround.tooltip"));
         initializeSpinner(spnSecondaryGround);
         spnSecondaryGround.setModel(new SpinnerNumberModel(0, 0, MAX_MOUNT_VALUES, 1));
         add(spnSecondaryGround, gbc);
-
-        gbc.gridy++;
-        lblUWEndurance.setText(resourceMap.getString("CIMountView.spnUWEndurance.text"));
-        add(lblUWEndurance, gbc);
-        spnUWEndurance.setToolTipText(resourceMap.getString("CIMountView.spnUWEndurance.tooltip"));
+        spnUWEndurance.setToolTipText(I18N.getString("CIMountView.lblUnderwaterEndurance.tooltip"));
         initializeSpinner(spnUWEndurance);
         spnUWEndurance.setModel(new SpinnerNumberModel(0, 0, MAX_MOUNT_VALUES, 1));
         add(spnUWEndurance, gbc);
-
-        gbc.gridy++;
-        gbc.gridx = 1;
-        add(new WidthControlComponent(), gbc);
 
         movementModeChanged();
     }
@@ -214,7 +243,7 @@ public class CICustomMountView extends BuildView implements ChangeListener {
         spnMaxWaterDepth.setEnabled(!mode.isSubmarine());
         lblSecondaryGround.setEnabled(!mode.isLegInfantry());
         spnSecondaryGround.setEnabled(!mode.isLegInfantry());
-        lblUWEndurance.setEnabled(mode.isSubmarine());
+        lblUnderwaterEndurance.setEnabled(mode.isSubmarine());
         spnUWEndurance.setEnabled(mode.isSubmarine());
     }
 

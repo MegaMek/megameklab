@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2025-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -43,6 +43,7 @@ import javax.swing.JTextField;
  *
  * @see #TEXT_FIELD_COLUMNS
  */
+@Deprecated(since = "0.51.02", forRemoval = true)
 public class WidthControlComponent extends JPanel {
 
     public static final int TEXT_FIELD_COLUMNS = 18;

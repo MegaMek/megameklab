@@ -32,13 +32,11 @@
  */
 package megameklab.ui.combatVehicle;
 
-import java.awt.BorderLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.List;
 import javax.swing.BorderFactory;
-import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -87,7 +85,6 @@ public class CVStructureTab extends ITab implements CVBuildListener, ArmorAlloca
     private static final MMLogger LOGGER = MMLogger.create(CVStructureTab.class);
 
     private RefreshListener refresh = null;
-    private JPanel masterPanel;
     private BasicInfoView panBasicInfo;
     private CVChassisView panChassis;
     private CVChassisModView panChassisMod;
@@ -101,14 +98,12 @@ public class CVStructureTab extends ITab implements CVBuildListener, ArmorAlloca
 
     public CVStructureTab(EntitySource eSource) {
         super(eSource);
-        setLayout(new BorderLayout());
         setUpPanels();
-        this.add(masterPanel, BorderLayout.CENTER);
         refresh();
     }
 
     private void setUpPanels() {
-        masterPanel = new JPanel(new GridBagLayout());
+        setLayout(new GridBagLayout());
         panBasicInfo = new BasicInfoView(getTank().getConstructionTechAdvancement());
         panChassis = new CVChassisView(panBasicInfo);
         panChassisMod = new CVChassisModView(panBasicInfo);
@@ -139,8 +134,6 @@ public class CVStructureTab extends ITab implements CVBuildListener, ArmorAlloca
               new PowerAmplifierSummaryItem(),
               new EquipmentSummaryItem());
 
-        GridBagConstraints gbc;
-
         JPanel leftPanel = new JPanel();
         JPanel midPanel = new JPanel();
         JPanel rightPanel = new JPanel();
@@ -149,36 +142,31 @@ public class CVStructureTab extends ITab implements CVBuildListener, ArmorAlloca
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
 
         leftPanel.add(panBasicInfo);
-        leftPanel.add(Box.createVerticalStrut(6));
         leftPanel.add(iconView);
-        leftPanel.add(Box.createVerticalStrut(6));
         leftPanel.add(panChassis);
-        leftPanel.add(Box.createVerticalStrut(6));
-        leftPanel.add(panMovement);
-        leftPanel.add(Box.createGlue());
 
+        midPanel.add(panMovement);
         midPanel.add(panTransport);
         midPanel.add(panSummary);
-        midPanel.add(Box.createVerticalGlue());
 
         rightPanel.add(panChassisMod);
         rightPanel.add(panArmor);
         rightPanel.add(panPatchwork);
         rightPanel.add(panArmorAllocation);
 
-        gbc = new GridBagConstraints();
+        GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.gridy = 0;
-        gbc.fill = GridBagConstraints.NONE;
+        gbc.fill = java.awt.GridBagConstraints.NONE;
         gbc.weightx = 0.0;
         gbc.weighty = 1.0;
         gbc.anchor = GridBagConstraints.NORTHWEST;
         gbc.insets = new Insets(5, 5, 5, 5);
-        masterPanel.add(leftPanel, gbc);
+        add(leftPanel, gbc);
         gbc.gridx = 1;
-        masterPanel.add(midPanel, gbc);
+        add(midPanel, gbc);
         gbc.gridx = 2;
-        masterPanel.add(rightPanel, gbc);
+        add(rightPanel, gbc);
 
         panBasicInfo.setBorder(BorderFactory.createTitledBorder("Basic Information"));
         panChassis.setBorder(BorderFactory.createTitledBorder("Chassis"));
@@ -197,14 +185,14 @@ public class CVStructureTab extends ITab implements CVBuildListener, ArmorAlloca
         syncBattlefieldSupportControl();
         panChassis.setFromEntity(getTank());
         panChassisMod.setFromEntity(getTank());
+        panChassisMod.setVisible(hasChassisMod());
+        panChassisMod.setEnabled(hasEnabledChassisMod());
         panMovement.setFromEntity(getTank());
         panArmor.setFromEntity(getTank());
         panArmorAllocation.setFromEntity(getTank());
         panPatchwork.setFromEntity(getTank());
         panTransport.setFromEntity(getTank());
         iconView.setFromEntity(getEntity());
-
-        panChassisMod.setVisible(hasChassisMod());
 
         panSummary.refresh();
 
@@ -397,6 +385,9 @@ public class CVStructureTab extends ITab implements CVBuildListener, ArmorAlloca
     public void updateTechLevel() {
         removeAllListeners();
         getTank().setTechLevel(panBasicInfo.getTechLevel().getCompoundTechLevel(panBasicInfo.useClanTechBase()));
+        if (!getTechManager().isLegal(Entity.getOmniAdvancement())) {
+            getTank().setOmni(false);
+        }
         if (panArmor.isPatchwork() && !getTechManager().isLegal(Entity.getPatchworkArmorAdvancement())) {
             panArmor.setPatchwork(false);
             armorTypeChanged(panArmor.getArmorType(), panArmor.getArmorTechConstant());
@@ -430,9 +421,9 @@ public class CVStructureTab extends ITab implements CVBuildListener, ArmorAlloca
         } else {
             refresh.refreshEquipmentTable();
         }
-        panChassis.refresh();
+        panChassis.setFromEntity(getTank());
         panChassisMod.setFromEntity(getTank());
-        panChassisMod.setVisible(hasChassisMod());
+        panChassisMod.setEnabled(hasEnabledChassisMod());
         panArmor.refresh();
         panMovement.refresh();
         panArmorAllocation.setFromEntity(getTank());
@@ -1007,6 +998,10 @@ public class CVStructureTab extends ITab implements CVBuildListener, ArmorAlloca
     }
 
     private boolean hasChassisMod() {
-        return !getTank().hasMisc(MiscType.F_SUBMERSIBLE) && panBasicInfo.getTechLevel().compareTo(SimpleTechLevel.STANDARD) >= 0;
+        return getTank().getMovementMode() != EntityMovementMode.SUBMARINE;
+    }
+
+    private boolean hasEnabledChassisMod() {
+        return getTank().getMovementMode() != EntityMovementMode.SUBMARINE && panBasicInfo.getTechLevel().compareTo(SimpleTechLevel.STANDARD) >= 0;
     }
 }

@@ -34,13 +34,14 @@ package megameklab.ui.generalUnit.summary;
 
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.ResourceBundle;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.JLabel;
+import javax.swing.SwingConstants;
 
 import megamek.common.units.Entity;
 import megameklab.ui.EntitySource;
@@ -52,10 +53,9 @@ import megameklab.ui.util.IView;
  * constructor call of this view.
  */
 public class SummaryView extends IView {
-
+    private final ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
     private final List<SummaryItem> summaryItemList = new ArrayList<>();
-    private final JLabel earliestYear = new JLabel("");
-
+    private final JLabel earliestYear = new JLabel("", SwingConstants.CENTER);
 
     /**
      * Constructs a new summary table having the given summary items in the order they are listed.
@@ -92,64 +92,47 @@ public class SummaryView extends IView {
         summaryItemList.addAll(getSummaryItems);
 
         setLayout(new GridBagLayout());
-        setBorder(BorderFactory.createTitledBorder("Summary"));
+        setBorder(BorderFactory.createTitledBorder(I18N.getString("SummaryView.title")));
         GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
 
         gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.insets = new Insets(0, 0, 0, 5);
         add(new JLabel(), gbc);
-        gbc.gridy++;
-        gbc.anchor = GridBagConstraints.EAST;
         for (SummaryItem summaryItem : summaryItemList) {
-            add(new JLabel(summaryItem.getName() + ":"), gbc);
-            gbc.gridy++;
+            add(new JLabel(summaryItem.getName() + ":", SwingConstants.RIGHT), gbc);
         }
 
-        gbc.anchor = GridBagConstraints.CENTER;
         gbc.gridx++;
-        gbc.gridy = 0;
-        add(new JLabel("Weight"), gbc);
-        gbc.gridy++;
+        add(new JLabel(I18N.getString("SummaryView.weight"), SwingConstants.CENTER), gbc);
         for (SummaryItem summaryItem : summaryItemList) {
             add(summaryItem.getWeightComponent(), gbc);
-            gbc.gridy++;
         }
 
         if (showCrits) {
             gbc.gridx++;
-            gbc.gridy = 0;
-            add(new JLabel("Crits"), gbc);
-            gbc.gridy++;
+            add(new JLabel(I18N.getString("SummaryView.crits"), SwingConstants.CENTER), gbc);
             for (SummaryItem summaryItem : summaryItemList) {
                 add(summaryItem.getCritsComponent(), gbc);
-                gbc.gridy++;
             }
         }
 
         gbc.gridx++;
-        gbc.gridy = 0;
-        add(new JLabel("Availability"), gbc);
-        gbc.gridy++;
+        add(new JLabel(I18N.getString("SummaryView.availability"), SwingConstants.CENTER), gbc);
         for (SummaryItem summaryItem : summaryItemList) {
             add(summaryItem.getAvailabilityComponent(), gbc);
-            gbc.gridy++;
         }
 
-        gbc.gridwidth = GridBagConstraints.REMAINDER;
         gbc.gridx = 0;
-        gbc.gridy++;
+        gbc.gridy = summaryItemList.size() + 1;
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
         add(Box.createVerticalStrut(12), gbc);
 
+        gbc.gridx = 0;
         gbc.gridy++;
         gbc.gridwidth = GridBagConstraints.REMAINDER;
-        gbc.gridx = 0;
         add(earliestYear, gbc);
-
-        gbc.gridwidth = GridBagConstraints.REMAINDER;
-        gbc.gridx = 0;
-        gbc.gridy++;
-        add(Box.createVerticalStrut(12), gbc);
     }
 
     private void refresh(Entity entity) {

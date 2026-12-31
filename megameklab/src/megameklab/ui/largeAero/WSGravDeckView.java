@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2018-2025 The MegaMek Team. All Rights Reserved.
+ * Copyright (C) 2018-2026 The MegaMek Team. All Rights Reserved.
  *
  * This file is part of MegaMekLab.
  *
@@ -32,8 +32,9 @@
  */
 package megameklab.ui.largeAero;
 
-import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
@@ -85,27 +86,35 @@ public class WSGravDeckView extends BuildView implements ActionListener, TableMo
     }
 
     private void initUI() {
-        ResourceBundle resourceMap = ResourceBundle.getBundle("megameklab.resources.Views");
-        setLayout(new BorderLayout());
-        add(new JScrollPane(tblGravDecks), BorderLayout.CENTER);
+        ResourceBundle I18N = ResourceBundle.getBundle("megameklab.resources.Views");
+        setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.insets = STANDARD_INSETS;
 
-        JPanel btnPanel = new JPanel();
-        btnAdd.setText(resourceMap.getString("GravDeckView.btnAdd.text"));
-        btnAdd.setToolTipText(resourceMap.getString("GravDeckView.btnAdd.tooltip"));
+        gbc.gridy = 0;
+        gbc.weightx = 1;
+        add(new JPanel(), gbc);
+        btnAdd.setText(I18N.getString("GravDeckView.btnAdd.text"));
+        btnAdd.setToolTipText(I18N.getString("GravDeckView.btnAdd.tooltip"));
         btnAdd.setActionCommand(ACTION_ADD);
         btnAdd.addActionListener(this);
-        btnPanel.add(btnAdd);
-        btnRemove.setText(resourceMap.getString("GravDeckView.btnRemove.text"));
-        btnRemove.setToolTipText(resourceMap.getString("GravDeckView.btnRemove.tooltip"));
+        add(btnAdd, gbc);
+        btnRemove.setText(I18N.getString("GravDeckView.btnRemove.text"));
+        btnRemove.setToolTipText(I18N.getString("GravDeckView.btnRemove.tooltip"));
         btnRemove.setActionCommand(ACTION_REMOVE);
         btnRemove.addActionListener(this);
-        btnPanel.add(btnRemove);
-        add(btnPanel, BorderLayout.NORTH);
+        add(btnRemove, gbc);
+        add(new JPanel(), gbc);
 
-        model.addTableModelListener(this);
+        gbc.gridy++;
+        gbc.gridwidth = GridBagConstraints.REMAINDER;
         tblGravDecks.getSelectionModel().addListSelectionListener(ev -> updateButtons());
         tblGravDecks.setPreferredScrollableViewportSize(new Dimension(400, 72));
-        tblGravDecks.setToolTipText(resourceMap.getString("GravDeckView.tblGravDecks.tooltip"));
+        tblGravDecks.setToolTipText(I18N.getString("GravDeckView.tblGravDecks.tooltip"));
+        model.addTableModelListener(this);
+        add(new JScrollPane(tblGravDecks), gbc);
     }
 
     public void setFromEntity(Jumpship ship) {
