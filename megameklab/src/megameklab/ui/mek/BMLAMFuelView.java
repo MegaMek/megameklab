@@ -47,13 +47,13 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import megamek.client.ui.util.DisplayTextField;
-import megamek.common.units.Entity;
 import megamek.common.equipment.EquipmentType;
-import megamek.common.units.LandAirMek;
-import megamek.common.exceptions.LocationFullException;
-import megamek.common.units.Mek;
 import megamek.common.equipment.MiscType;
 import megamek.common.equipment.Mounted;
+import megamek.common.exceptions.LocationFullException;
+import megamek.common.units.Entity;
+import megamek.common.units.LandAirMek;
+import megamek.common.units.Mek;
 import megameklab.ui.EntitySource;
 import megameklab.ui.listeners.MekBuildListener;
 import megameklab.ui.util.IView;

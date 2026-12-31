@@ -32,6 +32,21 @@
  */
 package megameklab.ui.battleArmor;
 
+import static megamek.common.battleArmor.BattleArmor.MOUNT_LOC_LEFT_ARM;
+import static megamek.common.battleArmor.BattleArmor.MOUNT_LOC_RIGHT_ARM;
+import static megamek.common.equipment.EquipmentTypeLookup.BA_MODULAR_EQUIPMENT_ADAPTOR;
+import static megamek.common.verifier.TestBattleArmor.BAManipulator;
+
+import java.awt.Component;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.event.ActionEvent;
+import java.util.Optional;
+import java.util.ResourceBundle;
+import java.util.Vector;
+import javax.swing.*;
+import javax.swing.event.ChangeEvent;
+
 import megamek.common.battleArmor.BattleArmor;
 import megamek.common.equipment.EquipmentType;
 import megamek.common.equipment.EquipmentTypeLookup;
@@ -48,21 +63,6 @@ import megameklab.ui.util.CustomComboBox;
 import megameklab.ui.util.IView;
 import megameklab.ui.util.RefreshListener;
 import megameklab.util.UnitUtil;
-
-import javax.swing.*;
-import javax.swing.event.ChangeEvent;
-import java.awt.Component;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.event.ActionEvent;
-import java.util.Optional;
-import java.util.ResourceBundle;
-import java.util.Vector;
-
-import static megamek.common.battleArmor.BattleArmor.MOUNT_LOC_LEFT_ARM;
-import static megamek.common.battleArmor.BattleArmor.MOUNT_LOC_RIGHT_ARM;
-import static megamek.common.equipment.EquipmentTypeLookup.BA_MODULAR_EQUIPMENT_ADAPTOR;
-import static megamek.common.verifier.TestBattleArmor.BAManipulator;
 
 public class BAManipulatorView extends IView {
 

@@ -50,15 +50,15 @@ import megamek.client.ui.dialogs.iconChooser.EntityImagePanel;
 import megamek.client.ui.tileset.MMStaticDirectoryManager;
 import megamek.client.ui.util.FluffImageHelper;
 import megamek.client.ui.util.PlayerColour;
-import megamek.common.units.Entity;
 import megamek.common.icons.Camouflage;
+import megamek.common.units.Entity;
 import megamek.common.util.ImageUtil;
 import megamek.logging.MMLogger;
 import megameklab.ui.PopupMessages;
 import megameklab.ui.dialog.MMLFileChooser;
 import megameklab.ui.dialog.MegaMekLabUnitSelectorDialog;
-import megameklab.ui.util.RefreshListener;
 import megameklab.ui.util.PreviewCamouflage;
+import megameklab.ui.util.RefreshListener;
 
 /**
  * This view displays the icon that the unit will use in MM and MHQ and allows selecting a different icon from file or
